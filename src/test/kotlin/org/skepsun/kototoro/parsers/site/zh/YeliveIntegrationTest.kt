@@ -23,7 +23,8 @@ class YeliveIntegrationTest {
 		check(list.isNotEmpty()) { "首页列表为空" }
 		check(list.all { it.title.isNotBlank() && it.coverUrl != null }) { "列表条目缺少标题或封面" }
 
-		val details = parser.getDetails(list.first())
+		// 新实例没有列表缓存，验证冷启动（例如从历史记录进入详情）也能取到模特与流名
+		val details = Yelive(ContentLoaderContextMock).getDetails(list.first())
 		val chapters = details.chapters.orEmpty()
 		check(chapters.size == 1) { "直播应当只有一条播放源: ${chapters.size}" }
 
@@ -45,6 +46,16 @@ class YeliveIntegrationTest {
 				check(head.startsWith("#EXTM3U")) { "不是 HLS 清单: ${head.take(32)}" }
 			}
 		}
+	}
+
+	/** 旧版本只存了用户名，没有模型 id，也要能进入详情 */
+	@Test
+	fun legacyUsernameUrlStillResolves() = runBlocking {
+		val content = parser.getListPage(1, SortOrder.POPULARITY, ContentListFilter()).first()
+		val legacy = content.copy(url = content.url.substringAfter(':'))
+		val details = Yelive(ContentLoaderContextMock).getDetails(legacy)
+		check(details.chapters?.size == 1) { "旧格式链接解析失败: ${details.url}" }
+		println("[YELIVE] legacy=${details.title} chapter=${details.chapters?.single()?.title}")
 	}
 
 	@Test

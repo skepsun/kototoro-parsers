@@ -282,7 +282,8 @@ internal abstract class IyfApiParser(
 		} catch (e: ParseException) {
 			null
 		}
-		if (episodes == null || episodes.length() == 0) {
+		// 单片视频的「剧集」只有一条预览片段，直接播放整片才是用户预期
+		if (episodes == null || episodes.length() == 0 || episodes.isPreviewOnly()) {
 			return listOf(
 				ContentChapter(
 					id = generateUid(key),
@@ -365,6 +366,17 @@ internal abstract class IyfApiParser(
 		return (hls + other).distinct()
 	}
 
+	/** 播放列表里只有预览/预告片段时，说明它不是真正的剧集列表 */
+	private fun JSONArray.isPreviewOnly(): Boolean {
+		for (i in 0 until length()) {
+			val name = optJSONObject(i)?.optString("name").orEmpty()
+			if (PREVIEW_TITLES.none { name.contains(it) }) {
+				return false
+			}
+		}
+		return true
+	}
+
 	private fun String.largeCover(): String? = takeIf { it.isNotBlank() }
 		?.replace(Regex("s\\.(gif|jpg|png)$"), ".$1")
 
@@ -392,5 +404,6 @@ internal abstract class IyfApiParser(
 		val P_CONFIG_PRIVATE = Regex(""""privateKey":(?:\[)?"([^"]+)"""")
 		val API_VERSION_PARAM = Regex("""[?&]v=""")
 		val EPISODE_NUMBER = Regex("""\d+(\.\d+)?""")
+		val PREVIEW_TITLES = listOf("预览", "预告", "片花", "花絮")
 	}
 }

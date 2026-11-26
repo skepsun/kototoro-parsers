@@ -158,7 +158,7 @@ internal class Yelive(context: ContentLoaderContext) : PagedContentParser(
 			id = generateUid(username),
 			title = username,
 			altTitles = emptySet(),
-			url = username,
+			url = if (id.isBlank()) username else "$id:$username",
 			publicUrl = "https://$domain/$username",
 			rating = RATING_UNKNOWN,
 			contentRating = ContentRating.ADULT,
@@ -173,30 +173,38 @@ internal class Yelive(context: ContentLoaderContext) : PagedContentParser(
 	}
 
 	override suspend fun getDetails(manga: Content): Content {
-		val cached = modelCache[manga.url]
-		val model = cached ?: run {
-			val json = webClient.httpGet(
-				"https://$domain/api/front/v4/models/search/suggestion" +
-					"?query=${manga.url.urlEncoded()}&limit=24&primaryTag=girls",
-				apiHeaders,
-			).parseJson()
-			json.optJSONArray("models").findById(manga.url)
-		} ?: throw ParseException("model ${manga.url} is not found", "https://$domain/${manga.url}")
-		val viewers = model.optInt("viewersCount")
+		val rawId = manga.url.substringBefore(':')
+		val modelId = rawId.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+		val username = manga.url.substringAfter(':', manga.url)
+		val model = modelCache[username]
+			?: modelId?.let { id -> fetchModel(id) }
+			?: searchModel(username)
+			?: throw ParseException("model $username is not found", "https://$domain/$username")
+
+		// 只有 cam 接口会给出当前开播状态与流名，缓存里没有这些字段时补一次
+		val cam = modelId?.let { fetchCam(it, model) }
+		val streamName = cam?.optJSONObject("cam")?.optString("streamName").orEmpty()
+			.ifBlank { model.optString("streamName") }
+			.ifBlank { modelId.orEmpty() }
+		val isLive = cam?.optJSONObject("cam")?.optBoolean("isCamAvailable")
+			?: model.optBoolean("isLive")
+
 		val chapter = ContentChapter(
-			id = generateUid("${manga.url}/live"),
-			title = if (model.optBoolean("isLive")) "直播中" else "离线",
+			id = generateUid("$username/live"),
+			title = if (isLive) "直播中" else "离线",
 			number = 1f,
 			volume = 0,
-			url = model.optString("streamName").ifBlank { model.optString("id") },
+			url = streamName,
 			scanlator = null,
 			uploadDate = 0L,
 			branch = null,
 			source = source,
 		)
+		val viewers = model.optInt("viewersCount")
 		val details = manga.copy(
-			title = model.optString("username").ifBlank { manga.title },
-			description = model.optString("topic").ifBlank { null },
+			url = if (modelId != null) "$modelId:$username" else manga.url,
+			title = username.ifBlank { manga.title },
+			description = model.optString("topic").ifBlank { manga.description },
 			chapters = listOf(chapter),
 		)
 		return if (viewers > 0) {
@@ -206,6 +214,29 @@ internal class Yelive(context: ContentLoaderContext) : PagedContentParser(
 		} else {
 			details
 		}
+	}
+
+	private suspend fun fetchModel(modelId: String): JSONObject? = runCatching {
+		val json = webClient.httpGet("https://$domain/api/front/models/$modelId", apiHeaders).parseJson()
+		json.takeUnless { it.optBoolean("isDeleted") || it.optBoolean("isBlocked") }
+	}.getOrNull()
+
+	private suspend fun searchModel(username: String): JSONObject? = runCatching {
+		val json = webClient.httpGet(
+			"https://$domain/api/front/v4/models/search/suggestion" +
+				"?query=${username.urlEncoded()}&limit=24&primaryTag=girls",
+			apiHeaders,
+		).parseJson()
+		json.optJSONArray("models").findModel(username)
+	}.getOrNull()
+
+	private suspend fun fetchCam(modelId: String, model: JSONObject): JSONObject? {
+		if (model.has("streamName") && model.has("isLive")) {
+			return null
+		}
+		return runCatching {
+			webClient.httpGet("https://$domain/api/front/v2/models/$modelId/cam", apiHeaders).parseJson()
+		}.getOrNull()
 	}
 
 	override suspend fun getPages(chapter: ContentChapter): List<ContentPage> {
@@ -225,7 +256,7 @@ internal class Yelive(context: ContentLoaderContext) : PagedContentParser(
 		)
 	}
 
-	private fun org.json.JSONArray?.findById(username: String): JSONObject? {
+	private fun org.json.JSONArray?.findModel(username: String): JSONObject? {
 		if (this == null) {
 			return null
 		}

@@ -48,6 +48,8 @@ url = base + path + "?" + query + "&vv=" + vv + "&pub=" + publicKey
   所以解析器先按 `a=0` 请求，失败再退到 `a=1`。
 - `region` 取自 `home/getmyregion`；`detail` 用两位国家码（如 `US`），
   `play` 在站点自己的请求里出现过 `GL.`（带点）这种写法，两种都能成功。
+- 单片视频的 `languagesplaylist` 只返回一条「预览」片段，直接播它会放预告；
+  解析器把它当作「没有剧集」，用视频 key + `a=1` 播整片。
 - `flvPathList[]` 同时给出 `result`（HLS 时是 m3u8，`isHls=true`）和 `dashResult`，
   m3u8 走 `pipecdn.vip`，mp4 走 `global-cdn.me`。解析器优先返回 HLS 线路。
 
@@ -66,4 +68,7 @@ Stripchat 白标站（`WHITE_LABEL_ID=yelivetv`、`CANONICAL=https://stripchat.c
 - 列表和搜索的 `offset` 实际不生效（返回的第一页模型固定），因此解析器只加载第一页，
   并把各推荐分组去重合并。
 - 头像/预览图的相对路径需要拼 `https://static-proxy.strpst.com`。
+- 详情优先用 `/api/front/models/{id}`（冷启动也可靠），开播状态与流名再补一次
+  `/api/front/v2/models/{id}/cam`（`cam.isCamAvailable` / `cam.streamName`）；
+  只有用户名（旧数据、搜索结果）时退回搜索建议接口按用户名精确匹配。
 - `streamName` 在列表数据里通常等于模型 id，解析器优先用列表里的字段。

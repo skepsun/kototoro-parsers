@@ -25,12 +25,30 @@ class WuyeIntegrationTest {
 		val details = parser.getDetails(list.first())
 		val chapters = details.chapters.orEmpty()
 		check(chapters.isNotEmpty()) { "播放列表为空: ${details.url}" }
+		// 单片视频不能把「预览」片段当正片
+		check(chapters.none { it.title?.contains("预览") == true }) {
+			"播放列表只有预览片段: ${chapters.map { it.title }}"
+		}
 
 		val pages = parser.getPages(chapters.first())
 		check(pages.isNotEmpty()) { "没有播放地址: ${chapters.first().url}" }
 		val url = parser.getPageUrl(pages.first())
 		check(url.contains(".m3u8") || url.contains(".mp4")) { "播放地址异常: $url" }
 		println("[WUYE] ${details.title} chapters=${chapters.size} stream=$url")
+	}
+
+	/** 单片视频的剧集列表只有「预览」，必须回退到整片播放而不是放预告 */
+	@Test
+	fun singleVideoIgnoresPreviewPlaylist() = runBlocking {
+		val results = parser.getListPage(1, SortOrder.UPDATED, ContentListFilter(query = "豪门人妻"))
+		check(results.isNotEmpty()) { "搜索「豪门人妻」没有结果" }
+		val details = parser.getDetails(results.first())
+		val chapters = details.chapters.orEmpty()
+		check(chapters.size == 1) { "单片应当只有一条播放源: ${chapters.map { it.title }}" }
+		check(chapters.single().title == "播放") { "单片不应使用预览片段: ${chapters.single().title}" }
+		val url = parser.getPageUrl(parser.getPages(chapters.single()).first())
+		check(url.contains(".m3u8") || url.contains(".mp4")) { "播放地址异常: $url" }
+		println("[WUYE] single=${details.title} stream=$url")
 	}
 
 	@Test
