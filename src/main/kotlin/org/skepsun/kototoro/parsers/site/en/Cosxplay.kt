@@ -66,7 +66,9 @@ import java.util.EnumSet
 // @Broken("Requires manual Cloudflare Challenge completion on first access")
 @ContentSourceParser("COSXPLAY", "Cosxplay", "en", type = ContentType.HENTAI_VIDEO)
 internal class Cosxplay(context: ContentLoaderContext) :
-    PagedContentParser(context, ContentParserSource.COSXPLAY, pageSize = 24) {
+    // 站点搜索/列表页实测每页 47 张卡片（.video-block[data-post-id]）。pageSize 必须不小于真实每页条数：
+    // 返回条数多于 pageSize 时 Paginator 的 offset→page 换算会跳页，少时会白白多请求。
+    PagedContentParser(context, ContentParserSource.COSXPLAY, pageSize = 48) {
 
     override val configKeyDomain = ConfigKey.Domain("cosxplay.com")
 
@@ -161,7 +163,19 @@ internal class Cosxplay(context: ContentLoaderContext) :
             context.requestBrowserAction(this, url)
         }
         
-        val doc = response.parseHtml()
+        return parseList(response.parseHtml(), filter)
+    }
+
+    /**
+     * 0 命中与正常搜索的页面结构完全相同（同一套 `.video-block`，卡片同样带 `data-post-id`），
+     * 区别只在 `<body class="search-no-results">` 和标题里的 `(0 Videos)`；此时网格里是推荐作品，
+     * 与关键词无关。所以带关键词时必须先看这两个信号，否则「换关键词还是同一批」。
+     */
+    internal fun parseList(doc: Document, filter: ContentListFilter): List<Content> {
+        if (!filter.query.isNullOrBlank() && doc.wpScriptSearchHasNoHits()) {
+            return emptyList()
+        }
+
         val items = ArrayList<Content>(pageSize)
         val seen = LinkedHashSet<String>()
         
@@ -202,7 +216,7 @@ internal class Cosxplay(context: ContentLoaderContext) :
             
             if (items.size >= pageSize) break
         }
-        
+
         return items
     }
 

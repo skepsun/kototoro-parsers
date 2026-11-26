@@ -1,5 +1,6 @@
 package org.skepsun.kototoro.parsers.site.zh
 
+import org.jsoup.nodes.Document
 import org.skepsun.kototoro.parsers.ContentLoaderContext
 import org.skepsun.kototoro.parsers.ContentSourceParser
 import org.skepsun.kototoro.parsers.config.ConfigKey
@@ -19,6 +20,7 @@ import org.skepsun.kototoro.parsers.model.RATING_UNKNOWN
 import org.skepsun.kototoro.parsers.model.SortOrder
 import org.skepsun.kototoro.parsers.util.attrAsAbsoluteUrlOrNull
 import org.skepsun.kototoro.parsers.util.attrAsRelativeUrl
+import org.skepsun.kototoro.parsers.util.attrAsRelativeUrlOrNull
 import org.skepsun.kototoro.parsers.util.attrOrNull
 import org.skepsun.kototoro.parsers.util.generateUid
 import org.skepsun.kototoro.parsers.util.parseHtml
@@ -31,10 +33,16 @@ internal class Po85(
 ) : PagedContentParser(
     context = context,
     source = ContentParserSource.PO85,
-    pageSize = 30,
+    // 搜索结果页实测每页 24 部（#list_videos_videos_list_search_result_items > .item）。
+    // pageSize 必须与站点真实每页条数一致：返回条数大于 pageSize 时 Paginator 的 offset→page
+    // 换算会跳页，翻页看起来就从「没变」变成「直接结束」。
+    pageSize = 24,
 ) {
 
     override val configKeyDomain: ConfigKey.Domain = ConfigKey.Domain("www.85po.com")
+
+    /** 上一次解析到的搜索分页信息（站点用 AJAX 块翻页，页码不在 URL 里）。 */
+    private var searchPagination: SearchPagination? = null
 
     override fun onCreateConfig(keys: MutableCollection<ConfigKey<*>>) {
         super.onCreateConfig(keys)
@@ -103,34 +111,42 @@ internal class Po85(
         filter: ContentListFilter,
     ): List<Content> {
         val url = buildUrl(page, order, filter)
-        val doc = webClient.httpGet(url, getRequestHeaders()).parseHtml()
-        val items = ArrayList<Content>()
+        val headers = if (url.contains("mode=async")) {
+            // 站点自己的翻页链接就是 jQuery $.ajax，补上同样的请求标记头
+            getRequestHeaders().newBuilder().set("X-Requested-With", "XMLHttpRequest").build()
+        } else {
+            getRequestHeaders()
+        }
+        val doc = webClient.httpGet(url, headers).parseHtml()
+        filter.query?.takeIf { it.isNotBlank() }?.let { rememberSearchPagination(doc, it) }
 
-        // Specific selector for 85PO grid items
-        val videoElements = doc.select(".video-item, .thumb-block, .card, a[href*='/v/']")
+        // 与 pageSize 对齐：站点每页条数大于 pageSize 时，超出部分会让 offset→page 换算失准
+        return parseItems(doc).take(pageSize)
+    }
+
+    /**
+     * 卡片只能从列表容器里取。旧实现用 `.card` / `a[href*='/v/']` 这种全局选择器，会把页头下拉里的
+     * `.drop-card`（每页恒定 6 个）当成搜索结果，于是每次搜索、每一页的头几条都是同一批。
+     */
+    internal fun parseItems(doc: Document): List<Content> {
+        doc.select(".drop-card").forEach { it.remove() }
+        val anchors = doc.select(".list-videos a[href*='/v/']").ifEmpty { doc.select("a[href*='/v/']") }
+        val items = ArrayList<Content>(anchors.size)
         val seen = HashSet<String>()
+        for (a in anchors) {
+            val href = a.attrAsRelativeUrlOrNull("href") ?: continue
+            if (!href.startsWith("/v/") || href.length < 5 || !seen.add(href)) continue
 
-        for (el in videoElements) {
-            val href = el.attrAsRelativeUrl("href")
-            if (href == "/v/" || href == "/v" || href.contains("/author/") || href.length < 5 || !seen.add(href)) continue
-            
-            val container = el.parent() ?: el
-            
-            var title = el.attr("title").takeIf { it.isNotBlank() }
-                ?: el.selectFirst(".title, h3, h4, .video-title")?.text()
-                ?: el.text().trim()
+            val img = a.selectFirst("img")
+            val title = a.attr("title").takeIf { it.isNotBlank() }
+                ?: a.selectFirst("strong.title, .title")?.text()?.trim()
+                ?: img?.attr("alt")?.trim()
+                ?: continue
+            if (title.length < 2) continue
 
-            // Cleanup title: Remove resolution prefixes like "4K", "2K", "1K" and duration like "1:46"
-            title = title.replace(Regex("""^[124]K\s+""", RegexOption.IGNORE_CASE), "")
-                .replace(Regex("""^\d+:\d+\s+"""), "")
-                .trim()
-
-            if (title.isBlank() || title.length < 2) continue
-
-            val img = el.selectFirst("img") ?: container.selectFirst("img") ?: container.parent()?.selectFirst("img")
-            val coverUrl = img?.attrAsAbsoluteUrlOrNull("data-src")
+            val coverUrl = img?.attrAsAbsoluteUrlOrNull("data-webp")
+                ?: img?.attrAsAbsoluteUrlOrNull("data-src")
                 ?: img?.attrAsAbsoluteUrlOrNull("src")
-                ?: img?.attrAsAbsoluteUrlOrNull("data-original")
 
             items.add(
                 Content(
@@ -151,16 +167,59 @@ internal class Po85(
                 )
             )
         }
-
         return items
     }
 
+    /**
+     * 搜索分页不体现在 URL 路径里：站点翻页链接是 `.../#search` + `data-action="ajax"`，
+     * 真正的页码藏在 KVS 块的 `data-parameters` 里（`from_videos+from_albums:N`）。
+     * 所以除了关键词，还得把站点自己的分页参数抄下来，否则第 2 页起拿回的仍是第 1 页。
+     */
+    internal fun rememberSearchPagination(doc: Document, query: String) {
+        val container = doc.selectFirst("#${SEARCH_BLOCK}_pagination") ?: return
+        var blockId: String? = null
+        val paramsByPage = LinkedHashMap<Int, String>()
+        for (a in container.select("a[data-action=ajax]")) {
+            if (blockId == null) {
+                blockId = a.attr("data-block-id").takeIf { it.isNotBlank() }
+            }
+            val page = a.text().trim().toIntOrNull() ?: continue
+            val raw = a.attr("data-parameters").takeIf { it.isNotBlank() } ?: continue
+            paramsByPage[page] = raw
+        }
+        val id = blockId ?: return
+        if (paramsByPage.isEmpty()) return
+        searchPagination = SearchPagination(query.trim(), id, paramsByPage)
+    }
+
     internal fun buildUrl(page: Int, order: SortOrder, filter: ContentListFilter): String {
-        if (!filter.query.isNullOrBlank()) {
+        val query = filter.query?.trim()
+        if (!query.isNullOrBlank()) {
             // 关键词落在路径段里，空格必须是 %20（URLEncoder 给的 + 在路径中是字面加号）
-            val encodedQuery = java.net.URLEncoder.encode(filter.query!!, "UTF-8").replace("+", "%20")
-            // Search pagination: /search/query/page/
-            return if (page > 1) "https://$domain/search/$encodedQuery/$page/" else "https://$domain/search/$encodedQuery/"
+            val encodedQuery = java.net.URLEncoder.encode(query, "UTF-8").replace("+", "%20")
+            val baseUrl = "https://$domain/search/$encodedQuery/"
+            if (page <= 1) return baseUrl
+
+            val pagination = searchPagination?.takeIf { it.query == query }
+            val rawParams = pagination?.paramsByPage?.get(page)
+            if (pagination != null && rawParams != null) {
+                val queryString = rawParams.split(';').mapNotNull { part ->
+                    // `;` 分隔参数、第一个 `:` 之后是值、参数名里的 `+` 表示同时设置多个参数
+                    val separator = part.indexOf(':')
+                    if (separator <= 0) return@mapNotNull null
+                    val value = part.substring(separator + 1)
+                    part.substring(0, separator).split('+')
+                        .filter { it.isNotBlank() }
+                        .joinToString("&") { "$it=$value" }
+                }.joinToString("&")
+                val asyncPrefix = "?mode=async&function=get_block&block_id=${pagination.blockId}"
+                return baseUrl + asyncPrefix + if (queryString.isEmpty()) "" else "&$queryString"
+            }
+
+            // 兜底：还没见过任何一页分页 DOM 时，按站点 AJAX 的取值约定拼（from_videos/from_albums 即页码）
+            return baseUrl +
+                "?mode=async&function=get_block&block_id=$SEARCH_BLOCK" +
+                "&q=$encodedQuery&from_videos=$page&from_albums=$page"
         }
 
         val pathTag = filter.tags.find { it.key.startsWith("path:") }?.key?.substringAfter(":")
@@ -289,5 +348,18 @@ internal class Po85(
             }
         }
         return found
+    }
+
+    private data class SearchPagination(
+        val query: String,
+        val blockId: String,
+        /** 页码 -> 站点自己的 `data-parameters` 原串 */
+        val paramsByPage: Map<Int, String>,
+    )
+
+    private companion object {
+
+        /** KVS 搜索结果块的 block id，站点翻页 JS 就是靠它定位块的。 */
+        const val SEARCH_BLOCK = "list_videos_videos_list_search_result"
     }
 }

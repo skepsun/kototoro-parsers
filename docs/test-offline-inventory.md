@@ -148,3 +148,23 @@ WELOMA_INTEGRATION_TEST=1 ./gradlew test --tests "*WelomaIntegrationTest" --no-d
 对照外部项目 `ch6vip/novel-sound` 的做法，它把"上游身份/网络"全部收敛到 `UpstreamIdentity` 与 `mock_origin` 一个缝里，
 测试只替换那个缝。我们这边的对应物是 `ContentLoaderContext`——缝是存在的，只是默认值是"真联网"，
 且 112 个测试文件都在用它。护栏把默认值掰向了安全侧，但要真正降低复发率，还得让"新写测试"的默认路径就是夹具回放。
+
+## 增补：三个视频源的搜索在线用例（2026-11-21）
+
+为排查「cosxplay / xanimu / 85po 搜索结果总是同一批」，新增三个门控在线用例（默认 `./gradlew test` 仍跳过）：
+
+| 文件 | 环境变量 | 覆盖 |
+|---|---|---|
+| `site/en/CosxplayIntegrationTest.kt` | `COSXPLAY_INTEGRATION_TEST` | 关键词是否生效、搜索第 2 页是否与第 1 页重复 |
+| `site/all/XanimuIntegrationTest.kt` | `XANIMU_INTEGRATION_TEST` | 同上 |
+| `site/zh/Po85IntegrationTest.kt` | `PO85_INTEGRATION_TEST` | 同上；另加一条 `pageSize` 与站点每页条数对齐的离线断言 |
+
+这三个源都在 Cloudflare 后面，搜索页本身抓不到，所以规则层靠 `buildListUrl` / `buildUrl` 的离线用例，
+搜索结果真伪只能在线判定。
+
+2026-11-21 补充：85PO 的列表 DOM 已按用户浏览器另存的真实搜索页在本地重建为最小夹具
+`fixtures/po85/search.html`（页头 `.drop-card`、3 个 `.item`、带 `data-parameters` 的 AJAX 分页），
+`Po85Test` 因此可以离线覆盖「页头推荐卡片不得进结果」「第 2 页使用站点自己的分页参数」两点；
+CosXplay / XAnimu 另有 0 命中页夹具 `fixtures/cosxplay/search_no_results.html`（按用户另存的
+`?s=wodedd` 裁剪），`CosxplayTest` 用它固定「无命中不被推荐网格顶替」与「浏览流不受影响」；
+XAnimu 复用同一判定（`util/WpScriptUtilsTest` 覆盖判定本身），其 0 命中页仍需在线复核。

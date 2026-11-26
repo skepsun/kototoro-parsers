@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+  85PO 搜索结果页的最小化结构（按线上真实 DOM 裁剪，内容为占位文本）。
+  要点：
+  1. 页头下拉里的 .drop-card（每页恒定 6 个）不是搜索结果，解析时必须排除；
+  2. 搜索列表在 #list_videos_videos_list_search_result_items > .item > a[title]；
+  3. 分页是 AJAX 块：href 恒为 .../#search，真正页码在 data-parameters 的 from_videos+from_albums。
+-->
+<html lang="zh-CN">
+<head><title>台湾的搜索結果</title></head>
+<body>
+<div class="header-item-wrap">
+  <div class="header-col mainly">
+    <div class="content-wrap">
+      <div class="card-item">
+        <div class="card-col"><a class="drop-card" href="https://www.85po.com/v/37996.html">页头推荐 1</a></div>
+        <div class="card-col"><a class="drop-card" href="https://www.85po.com/v/37971.html">页头推荐 2</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="list_videos_videos_list_search_result">
+  <div class="headline">
+    <h1>搜索影片： 台湾</h1>
+  </div>
+  <div class="box wrapper">
+    <div class="list-videos">
+      <div class="margin-fix" id="list_videos_videos_list_search_result_items">
+        <div class="item">
+          <a href="https://www.85po.com/v/11171.html" title="占位标题一">
+            <div class="img">
+              <img alt="占位标题一" class="thumb lazy-load"
+                   data-webp="https://www.85po.com/contents/videos_screenshots/11000/11171/336x189/1.jpg"/>
+              <div class="duration">1:31</div>
+            </div>
+            <strong class="title">占位标题一</strong>
+            <div class="wrap"><div class="views">62K</div><div class="rating positive">85%</div></div>
+          </a>
+        </div>
+        <div class="item">
+          <a href="https://www.85po.com/v/11272.html" title="占位标题二">
+            <div class="img">
+              <img alt="占位标题二" class="thumb lazy-load"
+                   data-webp="https://www.85po.com/contents/videos_screenshots/11000/11272/336x189/1.jpg"/>
+            </div>
+            <strong class="title">占位标题二</strong>
+          </a>
+        </div>
+        <div class="item">
+          <a href="https://www.85po.com/v/11711.html" title="占位标题三">
+            <div class="img">
+              <img alt="占位标题三" class="thumb lazy-load"
+                   data-webp="https://www.85po.com/contents/videos_screenshots/11000/11711/336x189/1.jpg"/>
+            </div>
+            <strong class="title">占位标题三</strong>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pagination" id="list_videos_videos_list_search_result_pagination">
+    <div class="pagination-holder">
+      <ul>
+        <li class="page-current"><span>1</span></li>
+        <li class="page"><a data-action="ajax"
+                            data-block-id="list_videos_videos_list_search_result"
+                            data-container-id="list_videos_videos_list_search_result_pagination"
+                            data-parameters="q:%E5%8F%B0%E6%B9%BE;category_ids:;sort_by:;from_videos+from_albums:2"
+                            href="https://www.85po.com/search/%E5%8F%B0%E6%B9%BE/#search">2</a></li>
+        <li class="page"><a data-action="ajax"
+                            data-block-id="list_videos_videos_list_search_result"
+                            data-container-id="list_videos_videos_list_search_result_pagination"
+                            data-parameters="q:%E5%8F%B0%E6%B9%BE;category_ids:;sort_by:;from_videos+from_albums:3"
+                            href="https://www.85po.com/search/%E5%8F%B0%E6%B9%BE/#search">3</a></li>
+        <li class="next"><a data-action="ajax"
+                            data-block-id="list_videos_videos_list_search_result"
+                            data-container-id="list_videos_videos_list_search_result_pagination"
+                            data-parameters="q:%E5%8F%B0%E6%B9%BE;category_ids:;sort_by:;from_videos+from_albums:3"
+                            href="https://www.85po.com/search/%E5%8F%B0%E6%B9%BE/#search">&gt;</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+</body>
+</html>

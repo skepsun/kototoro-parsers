@@ -44,7 +44,9 @@ import java.util.EnumSet
 // 2025-07-24 验证: HTTP 403 CF managed challenge，需浏览器完成验证后才能正常解析
 @ContentSourceParser("XANIMU", "Xanimu", type = ContentType.HENTAI_VIDEO)
 internal class Xanimu(context: ContentLoaderContext) :
-    PagedContentParser(context, ContentParserSource.XANIMU, pageSize = 24) {
+    // 站点搜索/列表页实测每页 48 张卡片（div.video-block）。pageSize 必须不小于真实每页条数：
+    // 返回条数多于 pageSize 时 Paginator 的 offset→page 换算会跳页，少时会白白多请求。
+    PagedContentParser(context, ContentParserSource.XANIMU, pageSize = 48) {
 
     override val configKeyDomain = ConfigKey.Domain("xanimu.com")
 
@@ -141,8 +143,7 @@ internal class Xanimu(context: ContentLoaderContext) :
             context.requestBrowserAction(this, url)
         }
 
-        val doc = response.parseHtml()
-        return parseList(doc)
+        return parseList(response.parseHtml(), filter)
     }
 
     override suspend fun getDetails(manga: Content): Content {
@@ -267,7 +268,15 @@ internal class Xanimu(context: ContentLoaderContext) :
         return base.toString()
     }
 
-    private fun parseList(doc: Document): List<Content> {
+    /**
+     * 0 命中与正常搜索的页面结构相同（同一套 `div.video-block`，区别只在
+     * `<body class="search-no-results">` 与标题里的 `(0 Videos)`），网格里换成了推荐作品。
+     */
+    internal fun parseList(doc: Document, filter: ContentListFilter = ContentListFilter.EMPTY): List<Content> {
+        if (!filter.query.isNullOrBlank() && doc.wpScriptSearchHasNoHits()) {
+            return emptyList()
+        }
+
         val items = ArrayList<Content>(pageSize)
         val seen = LinkedHashSet<String>()
 

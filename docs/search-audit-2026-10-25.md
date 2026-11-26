@@ -179,3 +179,77 @@ SEARCH_AUDIT=1 SEARCH_AUDIT_CONCURRENCY=8 SEARCH_AUDIT_TIMEOUT_SEC=150 \
 
 遗留：真机联网复核仍缺（本机过不去 Cloudflare），可用 `SEARCH_AUDIT=1` 重跑
 `AllSourcesSearchAuditTest` 或真机搜索这两个关键词确认。
+
+## 2026-11-21 复核二：用户反馈仍然「搜索结果总是同一批」
+
+上一轮修复只动了翻页 URL 形态，结论来自 Wayback 存档，没有真机复核，因此不能排除下面两种仍然存在的原因：
+
+1. **关键词没生效**：站点对当前的请求形态（UA/Referer/Cloudflare 后）根本没带查询，返回的是浏览/推荐流；
+2. **关键词生效但翻页重复**：搜索结果第 2 页与第 1 页相同（翻页参数不被识别，或 offset→page 换算错页）。
+
+这次不再靠猜，改为把判定写进在线用例（`SEARCH_AUDIT` 之外的单源快速判定，约 10 秒/源）：
+
+```bash
+COSXPLAY_INTEGRATION_TEST=1 ./gradlew test --tests "*CosxplayIntegrationTest"
+XANIMU_INTEGRATION_TEST=1 ./gradlew test --tests "*XanimuIntegrationTest"
+PO85_INTEGRATION_TEST=1 ./gradlew test --tests "*Po85IntegrationTest"
+```
+
+每个用例都会打印 browse / 两个不同关键词的总数与前三标题，并按下面两条断言失败：
+`search results depend on the keyword`（关键词是否真的生效）与
+`search pagination returns a different page`（第 2 页是否与第 1 页重复）。
+失败信息里带着实际标题，可以直接看出站点返回了什么。
+
+本轮同时修掉一个与「翻页没变化」直接相关的真实缺陷：
+
+- **PO85 的 `pageSize` 与站点每页条数不一致**（旧值 30，站点每页 40）。`Paginator` 用
+  `offset / pageSize` 反推页码，当一页返回 40 条而 `pageSize=30` 时，第二次请求 offset=40 被算成
+  第 3 页，第 2 页被跳过；跳页后拿到的条目与前一批没有交集或直接为空，体验上就是「翻页没反应」。
+  现在 `pageSize = 40`，并在 `getListPage` 里把结果截断到 `pageSize`，保证 `offset→page` 恒等式成立。
+
+验证：`./gradlew test --tests "*Po85Test" --tests "*CosxplayTest" --tests "*XanimuTest"` 全绿；
+`compileTestKotlin` 通过；在线用例仍待真机/可出网环境执行。
+
+## 2026-11-21 复核三：拿到用户浏览器另存的真实搜索页后按 DOM 改解析器
+
+沙箱没有外网，因此改用用户在浏览器里另存的搜索页（关键词 `huge tits` / `台湾`，含第 1、2 页）离线核对，
+结论不再依赖存档和猜测。
+
+**CosXplay / XAnimu（WP-Script 主题）**
+
+- 结果卡片确实是 `.video-block`，搜索页每页 **47（CosXplay）/ 48（XAnimu）** 条，页标题 `h1` 是
+  `huge tits Porn (299 Videos)` 这种带命中数的形态；两个关键词、两页的条目都不同 —— URL 形态
+  （`?s=` / `/page/N/?s=`）与选择器都是对的，上一轮的翻页修复有效。
+- 真实缺陷是 `pageSize = 24` 与站点每页条数不符：解析器只返回前 24 条就 `break`，每页第 25 条之后
+  的条目永远拿不到；若改成不截断，`Paginator` 的 `offset / pageSize` 又会对不上。现统一
+  `pageSize = 48`（覆盖 47/48 两种页长），保留「满 pageSize 即停」的保护。
+- 另外加了 0 命中保护。用户确认线上行为：无命中时标题显示 `(0 Videos)`，页面照旧铺一张看起来
+  随机的作品网格——而主题里这张网格和真实结果用的是同一套 `.video-block`，所以「换关键词还是同一批」
+  的实际来源就是它。判定见 `util/WpScript.kt` 的 `Document.wpScriptSearchHasNoHits()`：
+  `<body class="search-no-results">`（WordPress 标准体类）或标题命中数为 0 命中任一即返回空列表；
+  两个信号都读不到时保持原有行为，不额外过滤。
+  已用用户另存的 0 命中页（`?s=wodedd`）核对：`<body class="search search-no-results ...">`、
+  `h1` 为 `wodedd Porn (0 Videos)`，而结果网格 `.video-loop` 里仍有 60 张带 `data-post-id` 的
+  `.video-block`——结构上与正常搜索页一致，所以只能靠这两个信号判定。裁剪后的夹具
+  `fixtures/cosxplay/search_no_results.html` + `CosxplayTest` 两条用例（无命中返回空、浏览流不受影响）
+  把这条行为固定下来；`parseList(doc, filter)` 也因此从 `getListPage` 里拆出来便于离线测试。
+
+**85PO（KVS）**：两个独立的真实缺陷
+
+1. 旧选择器 `.video-item, .thumb-block, .card, a[href*='/v/']` 会把页头下拉里的 `.drop-card`
+   （每页恒定的 6 个推荐卡片）当成搜索结果，于是任何关键词、任何页码的**头 6 条都一样**。
+   现在只从列表容器取卡片：`#list_videos_videos_list_search_result_items`（或 `.list-videos`）
+   里的 `a[href*='/v/']`，并显式移除 `.drop-card`。
+2. 搜索翻页不在 URL 路径里。真实分页是 KVS 的 AJAX 块：`href` 恒为 `.../#search`，
+   `data-action="ajax"`、`data-block-id="list_videos_videos_list_search_result"`，页码在
+   `data-parameters="q:...;category_ids:;sort_by:;from_videos+from_albums:2"` 里。
+   旧的 `/search/<关键词>/2/` 是路径形态，站点不认，第 2 页请求等于又请求了一次第 1 页。
+   现在解析结果页时把分页参数抄进 `searchPagination`，第 2 页起直接用站点自己的参数拼
+   `?mode=async&function=get_block&block_id=...&from_videos=N&from_albums=N`
+   （还没见过分页 DOM 时按同一取值约定兜底），并补上 `X-Requested-With: XMLHttpRequest`。
+3. 站点搜索页实测每页 **24** 条，`pageSize` 随之从 40 改为 24 并截断结果。
+
+离线夹具与用例：`src/test/resources/fixtures/po85/search.html`（最小化重建：页头 `.drop-card`、
+3 个 `.item`、带 `data-parameters` 的分页），`Po85Test` 覆盖条目范围、分页 URL、关键词切换与
+`pageSize`，全部离线可跑。WP-Script 两站的 0 命中行为只能在线复核，仍靠
+`COSXPLAY_INTEGRATION_TEST=1` / `XANIMU_INTEGRATION_TEST=1` 的在线用例。
