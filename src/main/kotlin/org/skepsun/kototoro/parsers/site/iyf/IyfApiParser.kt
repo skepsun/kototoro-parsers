@@ -262,16 +262,16 @@ internal abstract class IyfApiParser(
 			coverUrl = cover,
 			largeCoverUrl = cover?.largeCover(),
 			description = info.optString("contxt").ifBlank { null },
-			tags = buildTags(info).ifEmpty { manga.tags },
+			tags = buildTags(info).ifEmpty { manga.tags } + paywallTag(info),
 			authors = info.optJSONArray("directors").toStringList()
 				.ifEmpty { info.optJSONArray("stars").toStringList() }
 				.ifEmpty { manga.authors },
 			state = null,
-			chapters = loadChapters(manga.url, info.optString("cid")),
+			chapters = loadChapters(manga.url, info.optString("cid"), info),
 		)
 	}
 
-	private suspend fun loadChapters(key: String, cid: String): List<ContentChapter> {
+	private suspend fun loadChapters(key: String, cid: String, detail: JSONObject): List<ContentChapter> {
 		// 单片视频没有剧集列表，接口会返回错误码，此时退化为单条播放源
 		val episodes = try {
 			apiGet(
@@ -282,12 +282,14 @@ internal abstract class IyfApiParser(
 		} catch (e: ParseException) {
 			null
 		}
-		// 单片视频的「剧集」只有一条预览片段，直接播放整片才是用户预期
+		// 单片视频的「剧集」只有一条预览片段，这里统一成一条播放源；
+		// 站点对未购买的内容只下发约两分钟的试看片段，标题要如实标注
 		if (episodes == null || episodes.length() == 0 || episodes.isPreviewOnly()) {
+			val state = paywallTitle(detail) ?: "播放"
 			return listOf(
 				ContentChapter(
 					id = generateUid(key),
-					title = "播放",
+					title = state,
 					number = 1f,
 					volume = 0,
 					url = key,
@@ -309,7 +311,9 @@ internal abstract class IyfApiParser(
 				add(
 					ContentChapter(
 						id = generateUid(episodeKey),
-						title = name.ifBlank { null },
+						title = name.ifBlank { null }?.plus(
+							if (episode.optBoolean("isVip") && !episode.optBoolean("isBought")) "（VIP）" else "",
+						),
 						number = EPISODE_NUMBER.find(name)?.value?.toFloatOrNull() ?: (i + 1).toFloat(),
 						volume = 0,
 						url = episodeKey,
@@ -364,6 +368,24 @@ internal abstract class IyfApiParser(
 			}
 		}
 		return (hls + other).distinct()
+	}
+
+	/**
+	 * 未解锁的付费内容只返回试看片段，返回对应的章节标题，免费内容返回 null。
+	 * 这里只做标注，不尝试绕过站点的解锁流程。
+	 */
+	private fun paywallTag(detail: JSONObject): Set<ContentTag> = if (detail.optBoolean("isFree", true)) {
+		emptySet()
+	} else {
+		setOf(ContentTag(title = "需付费", key = "paid", source = source))
+	}
+
+	private fun paywallTitle(detail: JSONObject): String? {
+		if (detail.optBoolean("isFree", true)) {
+			return null
+		}
+		val gold = detail.optInt("unlockGold")
+		return if (gold > 0) "预览（需 $gold 金币解锁）" else "预览（需付费）"
 	}
 
 	/** 播放列表里只有预览/预告片段时，说明它不是真正的剧集列表 */

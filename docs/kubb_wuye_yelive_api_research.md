@@ -48,8 +48,11 @@ url = base + path + "?" + query + "&vv=" + vv + "&pub=" + publicKey
   所以解析器先按 `a=0` 请求，失败再退到 `a=1`。
 - `region` 取自 `home/getmyregion`；`detail` 用两位国家码（如 `US`），
   `play` 在站点自己的请求里出现过 `GL.`（带点）这种写法，两种都能成功。
-- 单片视频的 `languagesplaylist` 只返回一条「预览」片段，直接播它会放预告；
-  解析器把它当作「没有剧集」，用视频 key + `a=1` 播整片。
+- 单片视频的 `languagesplaylist` 只返回一条「预览」，它和视频 key + `a=1`
+  返回的是同一路流，所以按「没有剧集」处理，统一成一条播放源。
+- 站点对未解锁的付费内容（`isFree=false`，`unlockGold` 为所需金币）只下发
+  **约 2 分钟的试看片段**：实测免费条目 HLS 时长 125 分钟，付费条目仅 2.0～2.2 分钟。
+  解析器不做绕过，只在章节标题写成「预览（需 N 金币解锁）」并加「需付费」标签。
 - `flvPathList[]` 同时给出 `result`（HLS 时是 m3u8，`isHls=true`）和 `dashResult`，
   m3u8 走 `pipecdn.vip`，mp4 走 `global-cdn.me`。解析器优先返回 HLS 线路。
 
