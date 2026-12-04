@@ -45,6 +45,19 @@
 - 解析失败应提供包含站点和字段上下文的错误，避免无说明的 `!!`、静默空列表或吞掉异常。
 - 不绕过账号权限、付费内容或验证码，也不要把 Cookie、Token、个人账号数据及抓包中的敏感信息提交到仓库。
 
+## 新解析器的功能完整性要求
+
+新增解析器时必须按站点真实能力，把「排序 / 标签筛选 / 搜索 / 登录 / 域名与 UA 配置」完整做一遍；只完成列表、详情和阅读页视为未完成。开始实现前先确认每一项在站点上存在还是不存在，并在交付说明里逐项交代结论（已支持 / 站点没有 / 因权限或反爬无法实现及原因）。
+
+- **排序**：抓取站点全部可用的排序方式，映射到 `SortOrder` 并写入 `availableSortOrders`；至少声明站点默认排序，不要只填一个能跑通的 `UPDATED`。若站点默认顺序与任何枚举都不等价，用最接近的枚举并在覆盖 `defaultSortOrder` 时说明。
+- **标签与筛选**：`getFilterOptions()` 返回站点真实提供的筛选项——`availableTags`（或 `tagGroups`，分组能更好表达站点结构）、`availableStates`、`availableContentRating`、`availableContentTypes`、`availableDemographics`、`availableLocales`；同时在 `filterCapabilities` 里如实声明 `isMultipleTagsSupported`、`isTagsExclusionSupported`、`isYearSupported`、`isYearRangeSupported`、`isAuthorSearchSupported`、`isOriginalLocaleSupported`。标签 `key` 用站点内部 id 或稳定的 slug，`title` 用站点显示名。
+- **搜索**：优先使用站点服务端搜索（表单参数或搜索 API），并设置 `isSearchSupported = true`；若站点允许关键字与筛选/排序组合，再设 `isSearchWithFiltersSupported = true`。不要用「本地切分全量列表」冒充搜索，也不要把站点忽略的参数当成搜索参数。
+- **搜索结果兜底要过滤**：有些站点查不到时仍返回 200，正文是空态提示加「你可能喜欢」推荐卡，或直接随机推荐一批作品。这类结果必须在解析时丢弃——先定位并移除推荐区块/空态标记，无命中时返回空列表；不能把推荐内容当作搜索结果返回，也不能因站点给了结果就假定搜索可用。验证方式见 `docs/search-audit-2026-10-25.md`：两个不存在的垃圾关键字都必须返回 0 条，真实标题要能命中；用夹具把「垃圾查询 → 空列表」固化为离线测试。
+- **登录**：站点存在账号体系且登录能稳定提升可访问内容（收藏、历史、会员可见章节、搜索权限等）时，实现它。只做浏览器登录用 `ContentParserAuthProvider`（`authUrl`、`isAuthorized()`、`getUsername()`，未登录抛 `AuthRequiredException`）；站点有可用的表单/API 登录时额外实现 `ContentParserCredentialsAuthProvider.login(username, password)`。只做站点真实支持的登录，不绕过付费墙、验证码或权限控制。
+- **域名预设与自定义**：`configKeyDomain = ConfigKey.Domain(...)` 要列出已知的可用镜像域名而不是只写一个；请求只用 `domain`，不硬编码。站点有镜像站、图片服务器或多入口时，用 `ConfigKey.PreferredImageServer`、`ConfigKey.PreferredLanguage` 等预设覆盖。
+- **UA 与其它可调项**：站点对 UA 敏感时覆盖 `userAgentKey = ConfigKey.UserAgent(UserAgents.<预设>)`（桌面站用 `CHROME_DESKTOP`，移动站用 `CHROME_MOBILE`，需要 WebView 语义时用 `JM_WEBVIEW` 或 `context.getDefaultUserAgent()`），并把该 key 加入 `onCreateConfig`。站点需要 API Key、代理地址、分区等用户可改项时，用 `ConfigKey.Text`/`ConfigKey.Toggle` 暴露并同样在 `onCreateConfig` 注册，不要在代码里写死。
+- 上述能力任一项站点确实不具备时，如实留空或设为 `false` 并在交付说明里写明原因；不允许为了看起来完整而声明不存在的能力。
+
 ## 代码风格
 
 - 遵循 `.editorconfig`：UTF-8、LF、4 空格缩进、120 字符行宽、Kotlin 尾随逗号。
