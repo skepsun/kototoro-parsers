@@ -139,7 +139,7 @@ internal class SevenSeFun(context: ContentLoaderContext) :
         }
         val year = filter.year.takeIf { it in 1980..2100 }?.toString().orEmpty()
         val pagePart = if (page > 1) page.toString() else ""
-        return "https://$domain/vodshow/$channel-$area-$by-$genre-$lang---$pagePart---$year.html"
+        return "https://$domain/vodshow/$channel-$area-$by-$genre-$lang----$pagePart---$year.html"
     }
 
     internal fun searchUrl(query: String, page: Int): String {
@@ -296,6 +296,10 @@ internal class SevenSeFun(context: ContentLoaderContext) :
             ?: throw ParseException(shortMessage = "七色番动漫：解析页缺少 ConFig", url = pageUrl)
         val json = runCatching { JSONObject(jsonStr) }.getOrNull()
             ?: throw ParseException(shortMessage = "七色番动漫：ConFig JSON 解析失败", url = pageUrl)
+        val code = json.getIntOrDefault("code", 200)
+        if (code != 200) {
+            throw ParseException(shortMessage = "七色番动漫：上游解析线路不可用（code=$code）", url = pageUrl)
+        }
         val encryptedUrl = json.getStringOrNull("url")
             ?: throw ParseException(shortMessage = "七色番动漫：ConFig 缺少 url", url = pageUrl)
         val uid = json.optJSONObject("config")?.getStringOrNull("uid")

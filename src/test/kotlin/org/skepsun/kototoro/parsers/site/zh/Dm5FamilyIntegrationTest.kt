@@ -38,7 +38,7 @@ class Dm5FamilyIntegrationTest {
     }
 
     private suspend fun verifySite(parser: Dm5FamilyParser, query: String) {
-        val list = parser.getListPage(1, SortOrder.POPULARITY, ContentListFilter())
+        val list = parser.getListPage(1, SortOrder.UPDATED, ContentListFilter())
         assertTrue(list.isNotEmpty(), "${parser.source.name} 列表为空")
 
         val garbage = parser.getListPage(1, SortOrder.POPULARITY, ContentListFilter(query = "zzxqwkjhg998877"))
@@ -56,24 +56,25 @@ class Dm5FamilyIntegrationTest {
 
         val firstImg = parser.getPageUrl(pages.first())
         val lastImg = parser.getPageUrl(pages.last())
-        verifyImage(parser, firstImg)
-        verifyImage(parser, lastImg)
+        val referer = pages.first().preview ?: "https://${parser.domain}/"
+        verifyImage(firstImg, referer)
+        verifyImage(lastImg, referer)
     }
 
     private suspend fun findReadableManga(
         parser: ContentParser,
         candidates: List<org.skepsun.kototoro.parsers.model.Content>,
     ): org.skepsun.kototoro.parsers.model.Content {
-        for (item in candidates.take(5)) {
+        for (item in candidates.take(15)) {
             val details = runCatching { parser.getDetails(item) }.getOrNull() ?: continue
             if (!details.chapters.isNullOrEmpty()) return details
         }
-        error("${parser.source.name} 前 5 部作品均无可读章节")
+        error("${parser.source.name} 前 15 部作品均无可读章节")
     }
 
-    private suspend fun verifyImage(parser: Dm5FamilyParser, url: String) {
+    private suspend fun verifyImage(url: String, referer: String) {
         ContentLoaderContextMock.httpClient.newCall(
-            Request.Builder().url(url).header("Referer", "https://${parser.domain}/").get().build(),
+            Request.Builder().url(url).header("Referer", referer).get().build(),
         ).await().use { resp ->
             assertTrue(resp.isSuccessful, "图片不可访问: HTTP ${resp.code} ($url)")
             val type = resp.header("Content-Type").orEmpty()

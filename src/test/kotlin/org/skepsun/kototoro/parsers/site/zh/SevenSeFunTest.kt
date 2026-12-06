@@ -114,7 +114,7 @@ class SevenSeFunTest {
             ),
         )
         assertEquals(
-            "https://www.7sefun.top/vodshow/2--hits-%E5%A5%87%E5%B9%BB----2---2024.html",
+            "https://www.7sefun.top/vodshow/2--hits-%E5%A5%87%E5%B9%BB-----2---2024.html",
             url,
         )
     }

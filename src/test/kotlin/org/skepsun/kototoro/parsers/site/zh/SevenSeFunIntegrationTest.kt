@@ -26,19 +26,24 @@ class SevenSeFunIntegrationTest {
         val garbage = parser.getListPage(1, SortOrder.UPDATED, ContentListFilter(query = "zzxqwkjhg998877"))
         assertTrue(garbage.isEmpty(), "垃圾关键字应返回空列表")
 
-        val details = parser.getDetails(list.first())
-        val chapters = details.chapters.orEmpty()
-        assertTrue(chapters.isNotEmpty(), "剧集列表为空")
-
-        val pages = parser.getPages(chapters.first())
-        assertTrue(pages.isNotEmpty())
-        val streamUrl = parser.getPageUrl(pages.first())
-        assertTrue(streamUrl.startsWith("http"), "播放地址无效: $streamUrl")
+        var streamUrl: String? = null
+        for (item in list.take(5)) {
+            val details = parser.getDetails(item)
+            val chapters = details.chapters.orEmpty()
+            if (chapters.isEmpty()) continue
+            val pages = runCatching { parser.getPages(chapters.first()) }.getOrNull() ?: continue
+            val candidate = runCatching { parser.getPageUrl(pages.first()) }.getOrNull() ?: continue
+            if (candidate.startsWith("http")) {
+                streamUrl = candidate
+                break
+            }
+        }
+        val verifiedUrl = requireNotNull(streamUrl) { "七色番前 5 部番剧均未解析出可用播放流" }
 
         ContentLoaderContextMock.httpClient.newCall(
-            Request.Builder().url(streamUrl).header("Range", "bytes=0-1").get().build(),
+            Request.Builder().url(verifiedUrl).header("Range", "bytes=0-1").get().build(),
         ).await().use { resp ->
-            assertTrue(resp.isSuccessful, "视频流不可访问: HTTP ${resp.code} ($streamUrl)")
+            assertTrue(resp.isSuccessful, "视频流不可访问: HTTP ${resp.code} ($verifiedUrl)")
         }
     }
 }

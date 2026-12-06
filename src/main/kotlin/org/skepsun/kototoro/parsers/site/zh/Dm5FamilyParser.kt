@@ -1,6 +1,8 @@
 package org.skepsun.kototoro.parsers.site.zh
 
 import okhttp3.Headers
+import okhttp3.Interceptor
+import okhttp3.Response
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.skepsun.kototoro.parsers.ContentLoaderContext
@@ -8,6 +10,7 @@ import org.skepsun.kototoro.parsers.ContentParserAuthProvider
 import org.skepsun.kototoro.parsers.config.ConfigKey
 import org.skepsun.kototoro.parsers.core.PagedContentParser
 import org.skepsun.kototoro.parsers.exception.AuthRequiredException
+import org.skepsun.kototoro.parsers.exception.NotFoundException
 import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.*
 import org.skepsun.kototoro.parsers.network.UserAgents
@@ -30,7 +33,19 @@ internal abstract class Dm5FamilyParser(
     context: ContentLoaderContext,
     source: ContentParserSource,
     pageSize: Int,
-) : PagedContentParser(context, source, pageSize), ContentParserAuthProvider {
+) : PagedContentParser(context, source, pageSize), ContentParserAuthProvider, Interceptor {
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val cid = request.url.queryParameter("cid")
+        if (cid != null && request.url.host != domain) {
+            val newReq = request.newBuilder()
+                .header("Referer", "https://$domain/m$cid/")
+                .build()
+            return chain.proceed(newReq)
+        }
+        return chain.proceed(request)
+    }
 
     override val authUrl: String
         get() = "https://$domain/login/"
@@ -255,7 +270,7 @@ internal abstract class Dm5FamilyParser(
 
     protected fun parseChaptersFromContainer(doc: Document): List<ContentChapter> {
         val seen = HashSet<String>()
-        val links = doc.select("#chapterlistload a[href^=/m]").mapNotNull { a ->
+        val links = doc.select("#chapterlistload a[href^=/m], #chapterlistload a[href^=/ch]").mapNotNull { a ->
             val href = a.attrAsRelativeUrlOrNull("href") ?: return@mapNotNull null
             if (!CHAPTER_HREF_REGEX.matches(href) || !seen.add(href)) return@mapNotNull null
             val rawTitle = a.attrOrNull("title")?.trim().takeUnless { it.isNullOrEmpty() }
@@ -280,12 +295,11 @@ internal abstract class Dm5FamilyParser(
     }
 
     protected suspend fun fetchSearchHtmlOrNull(url: String): Document? {
-        val response = webClient.httpGet(url)
-        if (response.code == 404) {
-            response.close()
-            return null
+        return try {
+            webClient.httpGet(url).parseHtml()
+        } catch (_: NotFoundException) {
+            null
         }
-        return response.parseHtml()
     }
 
     internal fun unpackEval(js: String): String {
@@ -314,7 +328,7 @@ internal abstract class Dm5FamilyParser(
 
     protected companion object {
         private val BG_URL_REGEX = Regex("""url\(['"]?([^'")]+)['"]?\)""")
-        private val CHAPTER_HREF_REGEX = Regex("""^/m\d+/?$""")
+        private val CHAPTER_HREF_REGEX = Regex("""^/(?:m\d+|ch\d+-\d+)/?$""")
         private val PACKED_REGEX = Regex("""\}\('(.*)',(\d+),(\d+),'(.*)'\.split\('\|'\)""", RegexOption.DOT_MATCHES_ALL)
         private val WORD_REGEX = Regex("""\b\w+\b""")
         private val PIX_REGEX = Regex("""var\s+pix\s*=\s*["']([^"']+)["']""")

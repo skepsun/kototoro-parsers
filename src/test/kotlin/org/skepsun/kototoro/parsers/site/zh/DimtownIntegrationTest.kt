@@ -8,6 +8,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.skepsun.kototoro.parsers.ContentLoaderContextMock
 import org.skepsun.kototoro.parsers.model.ContentListFilter
 import org.skepsun.kototoro.parsers.model.SortOrder
+import org.skepsun.kototoro.parsers.network.UserAgents
 import org.skepsun.kototoro.parsers.util.await
 
 /**
@@ -32,9 +33,14 @@ class DimtownIntegrationTest {
 
         for (page in listOf(pages.first(), pages.last())) {
             val url = parser.getPageUrl(page)
-            ContentLoaderContextMock.httpClient.newCall(
-                Request.Builder().url(url).header("Referer", "https://${parser.domain}/").get().build(),
-            ).await().use { resp ->
+            val reqBuilder = Request.Builder()
+                .url(url)
+                .header("User-Agent", UserAgents.CHROME_DESKTOP)
+                .get()
+            if (url.contains("townimg.com") || url.contains(parser.domain)) {
+                reqBuilder.header("Referer", "https://${parser.domain}/")
+            }
+            ContentLoaderContextMock.httpClient.newCall(reqBuilder.build()).await().use { resp ->
                 assertTrue(resp.isSuccessful, "图片不可访问: HTTP ${resp.code} ($url)")
                 val type = resp.header("Content-Type").orEmpty()
                 assertTrue(type.startsWith("image/"), "响应类型非图片: $type ($url)")
