@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "categories": [
+    {"id": 0, "name": "中出", "raw": "中出", "dimension": "action", "aliases": ["內射"], "count": 23701},
+    {"id": 1, "name": "巨乳", "raw": "巨乳", "dimension": "body", "aliases": ["Big Breasts"], "count": 21871},
+    {"id": 5, "name": "美少女", "raw": "美少女", "dimension": "role", "aliases": ["Beautiful Girl"], "count": 9000},
+    {"id": 10, "name": "素人自拍", "raw": "素人自拍", "dimension": "theme", "aliases": ["Amateur"], "count": 4100}
+  ],
+  "cols": ["id", "code", "title", "score", "scope", "cover", "date", "sub", "ltx", "cats", "actors"],
+  "videos": [
+    [100, "ABC-001", "巨乳教师的中出课程", 900, 0, 1, "2020-05-01", 1, 0, [1, 0], [["actor-A", "濑户环奈"]]],
+    [101, "ABC-002", "无码合集 巨乳", 800, 1, 1, "2019-03-02", 0, 0, [1], [["actor-B", "田中柠檬"]]],
+    [102, "XYZ-777", "FC2 素人 初撮", 500, 2, "https://c0.jdbstatic.com/covers/x8/X8N5.jpg", "2021-07-15", 0, 1, [10], []],
+    [103, "ABC-001", "巨乳教师的中出课程 中字版", 950, 0, 1, "2020-05-01", 1, 1, [1, 0], [["actor-A", "濑户环奈"]]],
+    [104, "OLD-001", "2008 年老片", 100, 0, 1, "2008-01-01", 0, 0, [5], []],
+    [105, "NEW-001", "2026 新片", 300, 0, 1, "2026-02-02", 0, 0, [5], []],
+    [106, "NOD-001", "无日期条目", 50, 0, 1, "", 0, 0, [], []]
+  ]
+}
