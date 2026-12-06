@@ -39,7 +39,7 @@ internal class GodaParser(context: ContentLoaderContext) :
     PagedContentParser(context, ContentParserSource.GODA, pageSize = 20) {
 
     override val configKeyDomain = org.skepsun.kototoro.parsers.config.ConfigKey.Domain("godamh.com")
-    override val availableSortOrders: Set<SortOrder> = EnumSet.of(SortOrder.UPDATED)
+    override val availableSortOrders: Set<SortOrder> = EnumSet.of(SortOrder.POPULARITY, SortOrder.UPDATED, SortOrder.NEWEST)
 
     private val apiDomain = org.skepsun.kototoro.parsers.config.ConfigKey.Domain("v2.apikk.top")
     private val imageLine2Domain = org.skepsun.kototoro.parsers.config.ConfigKey.Domain("c-nd2-1.6wm.top")
@@ -122,7 +122,11 @@ internal class GodaParser(context: ContentLoaderContext) :
         if (!filter.query.isNullOrEmpty()) {
             return search(filter.query!!, page)
         }
-        val selectedPath = filter.tags.firstOrNull()?.key ?: "/manga"
+        val selectedPath = filter.tags.firstOrNull()?.key?.takeUnless { it == "/manga" } ?: when (order) {
+            SortOrder.UPDATED -> "/dayup"
+            SortOrder.NEWEST -> "/newss"
+            else -> "/hots"
+        }
         val path = if (selectedPath.startsWith("/")) selectedPath else "/$selectedPath"
         val url = "https://${domain}${path}/page/$page"
         val resp = webClient.httpGet(url, headers())
