@@ -31,14 +31,18 @@ import java.util.Base64
 import java.util.EnumSet
 
 /**
- * GoDa 漫画（godamh.com）
+ * GoDa 漫画 / G社漫画（godamh.com / m.g-mh.org）
  * 参考 venera-configs/goda.js
  */
 @ContentSourceParser("GODA", "GoDa漫画", "zh")
 internal class GodaParser(context: ContentLoaderContext) :
     PagedContentParser(context, ContentParserSource.GODA, pageSize = 20) {
 
-    override val configKeyDomain = org.skepsun.kototoro.parsers.config.ConfigKey.Domain("godamh.com")
+    override val configKeyDomain = org.skepsun.kototoro.parsers.config.ConfigKey.Domain(
+        "godamh.com",
+        "m.g-mh.org",
+        "g-mh.org",
+    )
     override val availableSortOrders: Set<SortOrder> = EnumSet.of(SortOrder.POPULARITY, SortOrder.UPDATED, SortOrder.NEWEST)
 
     private val apiDomain = org.skepsun.kototoro.parsers.config.ConfigKey.Domain("v2.apikk.top")
