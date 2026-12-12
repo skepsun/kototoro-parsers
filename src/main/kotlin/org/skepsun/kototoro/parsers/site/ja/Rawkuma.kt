@@ -25,7 +25,11 @@ import java.util.Locale
  * Rawkuma - Japanese RAW manga site
  * URL: https://rawkuma.net/
  */
-@ContentSourceParser("RAWKUMA", "Rawkuma", "ja")
+@ContentSourceParser(
+    "RAWKUMA", "Rawkuma", "ja",
+    siteUrl = "https://rawkuma.net/",
+    iconUrl = "https://rawkuma.net/wp-content/uploads/2025/09/%E3%83%A9%E3%83%BC%E3%82%AF%E3%83%9E%E3%81%AE%E3%82%B5%E3%82%A4%E3%83%88%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3HEADER-96x96.png",
+)
 internal class Rawkuma(context: ContentLoaderContext) :
     PagedContentParser(context, ContentParserSource.RAWKUMA, pageSize = 24) {
 

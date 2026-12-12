@@ -39,7 +39,11 @@ import org.skepsun.kototoro.parsers.util.json.mapJSONNotNullToSet
 import org.skepsun.kototoro.parsers.util.mapToSet
 import org.skepsun.kototoro.parsers.util.runCatchingCancellable
 
-@ContentSourceParser("KOMIIC", "Komiic", "zh")
+@ContentSourceParser(
+    "KOMIIC", "Komiic", "zh",
+    siteUrl = "https://komiic.cc/",
+    iconUrl = "https://komiic.cc/apple-touch-icon-180x180.png",
+)
 internal class KomiicParser(context: ContentLoaderContext) :
     PagedContentParser(context, ContentParserSource.KOMIIC, pageSize = 20),
     ContentParserAuthProvider,

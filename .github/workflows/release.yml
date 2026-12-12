@@ -6,6 +6,8 @@ on:
       - master
       - main
   workflow_dispatch:
+  pull_request:
+    branches: [master, main]
 
 jobs:
   build:
@@ -26,6 +28,13 @@ jobs:
       - name: Build standard JAR
         run: ./gradlew jar --no-daemon -Porg.gradle.java.installations.paths="${JAVA_HOME_8_X64:?JDK 8 toolchain is missing}"
         
+      - name: Export site catalog from the JAR
+        run: |
+          set -euo pipefail
+          JAR_FILE=$(find "$PWD/build/libs" -maxdepth 1 -name '*.jar' -print -quit)
+          ./gradlew -I ci/source-catalog-classpath.gradle -PsourceCatalogClasspathFile="$RUNNER_TEMP/catalog.classpath" writeSourceCatalogClasspath --no-daemon
+          java -cp "$JAR_FILE:$(cat "$RUNNER_TEMP/catalog.classpath")" ci/ExportSourceCatalog.java org.skepsun.kototoro.parsers.model.ContentParserSource > "$RUNNER_TEMP/catalog.tsv"
+
       - name: D8 Dexing and Packaging
         run: |
           BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)
@@ -58,7 +67,18 @@ jobs:
           ]
           EOF
 
+          python3 ../../ci/attach_source_catalog.py ../../deploy/index.min.json plugin.jar "$RUNNER_TEMP/catalog.tsv"
+
+      - name: Upload test package
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: parser-package-with-catalog
+          path: deploy/
+          if-no-files-found: error
+
       - name: Deploy to Repo Branch
+        if: github.event_name != 'pull_request'
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

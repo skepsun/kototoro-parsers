@@ -34,7 +34,11 @@ import java.util.EnumSet
  * GoDa 漫画 / G社漫画（godamh.com / m.g-mh.org）
  * 参考 venera-configs/goda.js
  */
-@ContentSourceParser("GODA", "GoDa漫画", "zh")
+@ContentSourceParser(
+    "GODA", "GoDa漫画", "zh",
+    siteUrl = "https://godamh.com/",
+    iconUrl = "https://godamh.com/favicon.ico",
+)
 internal class GodaParser(context: ContentLoaderContext) :
     PagedContentParser(context, ContentParserSource.GODA, pageSize = 20) {
 

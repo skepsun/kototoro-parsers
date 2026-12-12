@@ -1,0 +1,12 @@
+// Resolve the parser project's runtime dependencies only when generating its site catalog.
+gradle.beforeProject { project ->
+    if (project == project.rootProject) {
+        project.tasks.register('writeSourceCatalogClasspath') {
+            doLast {
+                def output = project.file(project.property('sourceCatalogClasspathFile'))
+                def runtime = project.configurations.getByName('runtimeClasspath').files
+                output.text = runtime.collect { it.absolutePath }.join(File.pathSeparator)
+            }
+        }
+    }
+}

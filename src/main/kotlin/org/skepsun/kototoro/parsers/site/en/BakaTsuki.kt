@@ -25,7 +25,11 @@ import org.skepsun.kototoro.parsers.util.urlEncoded
 import java.util.EnumSet
 import okhttp3.Headers
 
-@ContentSourceParser("BAKATSUKI", "BakaTsuki", "en", type = ContentType.NOVEL)
+@ContentSourceParser(
+    "BAKATSUKI", "BakaTsuki", "en", type = ContentType.NOVEL,
+    siteUrl = "https://www.baka-tsuki.org/",
+    iconUrl = "https://www.baka-tsuki.org/favicon.ico",
+)
 internal class BakaTsuki(context: ContentLoaderContext) :
     PagedContentParser(context, ContentParserSource.valueOf("BAKATSUKI"), pageSize = 50) {
 

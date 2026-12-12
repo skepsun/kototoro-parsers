@@ -9,6 +9,7 @@ import com.google.devtools.ksp.symbol.KSVisitorVoid
 import com.google.devtools.ksp.validate
 import java.io.File
 import java.io.Writer
+import java.net.URI
 import java.util.*
 
 class ParserProcessor(
@@ -113,7 +114,22 @@ class ParserProcessor(
 			}
 			""".trimIndent(),
         )
+        // Export beside the enum, not on the enum itself, to leave the host-facing enum ABI unchanged.
+        sourcesWriter?.apply {
+            write("\n\ninternal object ContentSourceArtwork {\n")
+            write("\t@JvmStatic fun links(name: String): Array<String>? = when (name) {\n")
+            for ((name, link) in visitor.artwork.toSortedMap()) {
+                write("\t\t\"$name\" -> arrayOf(\"${link.first}\", \"${link.second}\")\n")
+            }
+            write("\t\telse -> null\n\t}\n}\n")
+        }
         return totalCount
+    }
+
+    private fun publicArtworkURI(value: String): URI? = runCatching { URI(value) }.getOrNull()?.takeIf {
+        it.scheme == "https" && it.host?.contains('.') == true &&
+            it.port in setOf(-1, 443) && it.rawUserInfo == null && it.rawQuery == null && it.rawFragment == null &&
+            '$' !in value && '\\' !in value
     }
 
     private fun writeSummary(totalCount: Int) {
@@ -126,6 +142,7 @@ class ParserProcessor(
         private val factoryWriter: Writer?,
     ) : KSVisitorVoid() {
         private val titles = HashMap<String, String>()
+        val artwork = HashMap<String, Pair<String, String>>()
 
         override fun visitClassDeclaration(
             classDeclaration: KSClassDeclaration,
@@ -142,9 +159,21 @@ class ParserProcessor(
             val title = args["title"]?.value as? String
             val locale = args["locale"]?.value as? String ?: ""
             val type = args["type"]?.value ?: "ContentType.MANGA"
+            val siteUrl = args["siteUrl"]?.value as? String ?: ""
+            val iconUrl = args["iconUrl"]?.value as? String ?: ""
             if (name.isNullOrBlank() || title.isNullOrBlank()) {
                 logger.error("@ContentSourceParser missing required name/title", classDeclaration)
                 return
+            }
+            if (siteUrl.isNotEmpty() || iconUrl.isNotEmpty()) {
+                val site = publicArtworkURI(siteUrl)
+                val icon = publicArtworkURI(iconUrl)
+                if (site == null || icon == null || !site.host.equals(icon.host, ignoreCase = true) ||
+                    icon.path.substringAfterLast('.').lowercase() !in setOf("ico", "png", "webp", "jpg", "jpeg")) {
+                    logger.error("Site and icon URLs must be public same-origin HTTPS links with a raster icon", classDeclaration)
+                } else {
+                    artwork[name] = site.toASCIIString() to icon.toASCIIString()
+                }
             }
             val typeString = when (val t = type) {
                 is String -> t
