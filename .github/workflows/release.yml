@@ -25,6 +25,9 @@ jobs:
             17
           distribution: 'temurin'
 
+      - name: Validate source catalog artwork
+        run: python3 -B -m unittest discover -s ci
+
       - name: Build standard JAR
         run: ./gradlew jar --no-daemon -Porg.gradle.java.installations.paths="${JAVA_HOME_8_X64:?JDK 8 toolchain is missing}"
         
