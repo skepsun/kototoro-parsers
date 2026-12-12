@@ -30,7 +30,11 @@ import java.util.EnumSet
  *   页面内联 `window.bangumiData` 与 `window.bangumiList`，视频流位于 `currentVideoInfo.ksPlayJson` 的
  *   `adaptationSet[0].representation[0].url`（m3u8）；付费集（`needPay == true`）显式报错不绕过。
  */
-@ContentSourceParser("ACFUN", "AcFun", "zh", type = ContentType.VIDEO)
+@ContentSourceParser(
+    "ACFUN", "AcFun", "zh", type = ContentType.VIDEO,
+    siteUrl = "https://www.acfun.cn/",
+    iconUrl = "https://www.acfun.cn/favicon.ico",
+)
 internal class AcFunParser(context: ContentLoaderContext) :
     PagedContentParser(context, ContentParserSource.ACFUN, pageSize = LIST_PAGE_SIZE),
     ContentParserAuthProvider {

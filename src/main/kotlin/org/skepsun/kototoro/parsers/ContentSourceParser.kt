@@ -25,4 +25,7 @@ public annotation class ContentSourceParser(
 	 * Type of content provided by parser. See [ContentType] for more info
 	 */
 	val type: ContentType = ContentType.MANGA,
+	/** Optional public website and its reviewed same-origin raster icon for the install-free catalog. */
+	val siteUrl: String = "",
+	val iconUrl: String = "",
 )

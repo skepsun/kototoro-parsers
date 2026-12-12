@@ -10,6 +10,7 @@ class ExportSourceCatalog {
         var title = type.getMethod("getTitle");
         var locale = type.getMethod("getLocale");
         var contentType = type.getMethod("getContentType");
+        var artwork = Class.forName(type.getPackageName() + ".ContentSourceArtwork").getMethod("links", String.class);
         var sources = type.getEnumConstants();
         if (sources == null || sources.length == 0) throw new IllegalStateException("Empty parser enum");
         Arrays.sort(sources, Comparator.comparing(value -> ((Enum<?>) value).name()));
@@ -27,7 +28,12 @@ class ExportSourceCatalog {
                     || !Set.of("MANGA", "NOVEL", "VIDEO", "HENTAI_MANGA", "HENTAI_NOVEL", "HENTAI_VIDEO").contains(kind)) {
                 throw new IllegalStateException("Invalid catalog entry: " + key + " (" + kind + ")");
             }
-            System.out.println(String.join("\t", key, encode(name), encode(lang), kind));
+            String[] links = (String[]) artwork.invoke(null, key);
+            if (links != null && kind.startsWith("HENTAI_")) {
+                throw new IllegalStateException("No public catalog icon for adult source " + key);
+            }
+            System.out.println(String.join("\t", key, encode(name), encode(lang), kind,
+                    links == null ? "" : encode(links[0]), links == null ? "" : encode(links[1])));
         }
     }
 
