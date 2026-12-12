@@ -6,10 +6,15 @@ import pathlib
 import re
 import sys
 
+from source_artwork import icon_matches, source_hosts
+
 TYPES = {"MANGA", "NOVEL", "VIDEO", "HENTAI_MANGA", "HENTAI_NOVEL", "HENTAI_VIDEO"}
 
 
-def main(index_path, jar_path, exports_path):
+def main(index_path, jar_path, exports_path, *, root=None):
+    root = root if root is not None else pathlib.Path(__file__).resolve().parents[1]
+    hosts = source_hosts(root)
+    artwork = json.loads((root / "ci/source_artwork.json").read_text(encoding="utf-8"))
     index = pathlib.Path(index_path)
     entries = json.loads(index.read_text(encoding="utf-8"))
     if len(entries) != 1 or entries[0].get("apk") != pathlib.Path(jar_path).name:
@@ -24,9 +29,12 @@ def main(index_path, jar_path, exports_path):
             raise ValueError(f"Invalid or duplicate source: {key}")
         seen.add(key)
         source = {"runtimeKey": key, "name": name, "lang": lang, "contentType": content_type}
-        if homepage and icon:
+        public = not content_type.startswith("HENTAI_")
+        if public and homepage and icon:
             source.update(baseUrl=base64.b64decode(homepage, validate=True).decode("utf-8"),
                           iconUrl=base64.b64decode(icon, validate=True).decode("utf-8"))
+        elif public and (host := hosts.get(key)) and icon_matches(url := artwork.get(host), host):
+            source.update(baseUrl=f"https://{host}/", iconUrl=url)
         sources.append(source)
     if not sources:
         raise ValueError("Refusing to publish an empty source catalog")
@@ -36,7 +44,8 @@ def main(index_path, jar_path, exports_path):
     tmp = index.with_suffix(".tmp")
     tmp.write_text(encoded, encoding="utf-8")
     tmp.replace(index)
-    print(f"Indexed {len(sources)} site sources for {entries[0]['pkg']} {entries[0]['version']}")
+    count = sum("iconUrl" in source for source in sources)
+    print(f"Indexed {len(sources)} site sources ({count} with artwork) for {entries[0]['pkg']} {entries[0]['version']}")
 
 
 if __name__ == "__main__":
