@@ -104,7 +104,7 @@ class ParserProcessor(
 				require(it.source == this) {
 					"Cannot instantiate content parser: ${'$'}name mapped to ${'$'}{it.source}"
 				}
-				ContentParserWrapper(it)
+				ContentParserWrapper.wrap(it)
 			}
 			""".trimIndent(),
         )

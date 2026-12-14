@@ -7,13 +7,14 @@ import okhttp3.Request
 import okhttp3.Response
 import org.skepsun.kototoro.parsers.ContentParser
 import org.skepsun.kototoro.parsers.ContentParserAuthProvider
+import org.skepsun.kototoro.parsers.DirectListPageProvider
 import org.skepsun.kototoro.parsers.FavoritesProvider
 import org.skepsun.kototoro.parsers.FavoritesSyncProvider
 import org.skepsun.kototoro.parsers.model.*
 import org.skepsun.kototoro.parsers.model.search.ContentSearchQuery
 import org.skepsun.kototoro.parsers.util.mergeWith
 
-internal class ContentParserWrapper(
+internal open class ContentParserWrapper(
 	private val delegate: ContentParser,
 ) : ContentParser by delegate {
 
@@ -71,6 +72,19 @@ internal class ContentParserWrapper(
 		val newRequest = request.newBuilder().headers(headers).build()
 		return delegate.intercept(ProxyChain(chain, newRequest))
 	}
+
+    internal companion object {
+        fun wrap(parser: ContentParser): ContentParser =
+            if (parser is DirectListPageProvider) DirectPages(parser, parser) else ContentParserWrapper(parser)
+    }
+
+    private class DirectPages(
+        parser: ContentParser,
+        private val pages: DirectListPageProvider,
+    ) : ContentParserWrapper(parser), DirectListPageProvider {
+        override suspend fun getListPage(page: Int, order: SortOrder, filter: ContentListFilter): List<Content> =
+            withContext(Dispatchers.Default) { pages.getListPage(page, order, filter) }
+    }
 
 	private class ProxyChain(
 		private val delegate: Interceptor.Chain,
