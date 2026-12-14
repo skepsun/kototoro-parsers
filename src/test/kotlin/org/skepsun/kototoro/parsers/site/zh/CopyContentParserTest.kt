@@ -4,6 +4,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.OfflineContentLoaderContext
 import org.skepsun.kototoro.parsers.model.ContentListFilter
 import org.skepsun.kototoro.parsers.model.SortOrder
@@ -79,5 +81,50 @@ class CopyContentParserTest {
         assertTrue(pages.first().url.startsWith("https://ss.mangafunb.fun/"), "首图地址异常: ${pages.first().url}")
         assertTrue(pages.first().url.endsWith(".webp"), "图片应走 webp 转码")
         assertEquals(pages.first().url, parser.getPageUrl(pages.first()))
+    }
+
+    private fun loadCatalogue(details: String, catalogue: String) = runBlocking {
+        val replay = OfflineContentLoaderContext(
+            fixtures = mapOf(DETAILS_URL to "copymanga/details.json", CHAPTERS_URL to "copymanga/chapters.json"),
+            transformBody = { request, _ -> if (request.url.toString() == DETAILS_URL) details else catalogue },
+        )
+        val seed = parser.getList(0, SortOrder.UPDATED, ContentListFilter()).first { it.url == "snqjsbfcymdsqdwg" }
+        CopyContentParser(replay).getDetails(seed.copy(coverUrl = null, description = null))
+    }
+
+    @Test
+    fun `malformed success responses are not empty catalogues`() {
+        val details = """{"code":200,"results":{"comic":{}}}"""
+        val missingComic = """{"code":200,"results":{}}"""
+        val missingList = """{"code":200,"results":{"total":12}}"""
+        assertEquals(DETAILS_URL, assertThrows<ParseException> { loadCatalogue(missingComic, missingList) }.url)
+        assertEquals(CHAPTERS_URL, assertThrows<ParseException> { loadCatalogue(details, missingList) }.url)
+    }
+
+    @Test
+    fun `advertised chapters must not silently disappear`() {
+        val empty = """{"code":200,"results":{"list":[],"total":0}}"""
+        for (groups in listOf("""{"default":{"count":3}}""", """[{"path_word":"default","count":3}]""")) {
+            val details = """{"code":200,"results":{"comic":{},"groups":$groups}}"""
+            assertThrows<ParseException> { loadCatalogue(details, empty) }
+        }
+    }
+
+    @Test
+    fun `zero total is valid but interrupted pagination fails`() {
+        val details = """{"code":200,"results":{"comic":{},"groups":{"default":{"count":0}}}}"""
+        val empty = """{"code":200,"results":{"list":[],"total":0}}"""
+        assertEquals(emptyList<Any>(), loadCatalogue(details, empty).chapters)
+        assertThrows<ParseException> { loadCatalogue(details, """{"code":200,"results":{"list":[],"total":5}}""") }
+    }
+
+    @Test
+    fun `missing optional description and cover do not prevent chapter loading`() {
+        val details = """{"code":200,"results":{"comic":{"name":"Example"}}}"""
+        val page = """{"code":200,"results":{"list":[{"uuid":"one","name":"Chapter 1"}],"total":1}}"""
+        val result = loadCatalogue(details, page)
+        assertEquals("snqjsbfcymdsqdwg/one", result.chapters!!.single().url)
+        assertEquals(null, result.description)
+        assertEquals(null, result.coverUrl)
     }
 }

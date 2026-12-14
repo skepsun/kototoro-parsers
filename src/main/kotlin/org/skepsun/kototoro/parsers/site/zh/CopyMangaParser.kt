@@ -595,8 +595,10 @@ internal class CopyContentParser(context: ContentLoaderContext) :
         val base = apiBase()
         val headers = getRequestHeaders()
         val detailUrl = "https://$base/api/v3/comic2/${manga.url}"
-        val res = apiGetJson(detailUrl, headers).optJSONObject("results") ?: return manga
-        val comic = res.optJSONObject("comic") ?: return manga
+        val res = apiGetJson(detailUrl, headers).optJSONObject("results")
+            ?: throw ParseException("拷贝漫画详情缺少 results", detailUrl)
+        val comic = res.optJSONObject("comic")
+            ?: throw ParseException("拷贝漫画详情缺少 results.comic", detailUrl)
 
         // 记录作者 path_word (参考 JS 配置)
         val authorsArray = comic.optJSONArray("author") ?: JSONArray()
@@ -610,9 +612,9 @@ internal class CopyContentParser(context: ContentLoaderContext) :
         }
 
         val title = comic.optString("name", manga.title).ifBlank { manga.title }
-        val cover = comic.optString("cover", manga.coverUrl).ifBlank { manga.coverUrl }
+        val cover = comic.optString("cover", "").ifBlank { manga.coverUrl }
         logDebug("details: url=${manga.url} title=$title cover=$cover authors=${authorPathWordDict.keys.joinToString()}")
-        val desc = comic.optString("brief", manga.description).ifBlank { manga.description }
+        val desc = comic.optString("brief", "").ifBlank { manga.description }
         val stateStr = comic.optString("status", "")
         val state = when (stateStr.lowercase()) {
             "finished", "end" -> ContentState.FINISHED
@@ -622,12 +624,14 @@ internal class CopyContentParser(context: ContentLoaderContext) :
 
         // 收集 (翻译组 path, 显示名)；显示名用于 branch，应用按语言/分支分组与自动选择
         val groups = ArrayList<Pair<String, String>>()
+        var hasAdvertisedChapters = false
         val groupsArr = res.optJSONArray("groups")
         if (groupsArr != null && groupsArr.length() > 0) {
             for (i in 0 until groupsArr.length()) {
                 val g = groupsArr.optJSONObject(i) ?: continue
                 val path = g.optString("path_word", g.optString("path"))
                 if (path.isNotBlank()) {
+                    if (g.optInt("count") > 0) hasAdvertisedChapters = true
                     groups += path to g.optString("name").ifBlank { path }
                 }
             }
@@ -640,6 +644,7 @@ internal class CopyContentParser(context: ContentLoaderContext) :
                     val g = groupsObj.optJSONObject(k) ?: continue
                     val path = g.optString("path_word", g.optString("path", k))
                     if (path.isNotBlank()) {
+                        if (g.optInt("count") > 0) hasAdvertisedChapters = true
                         groups += path to g.optString("name").ifBlank { path }
                     }
                 }
@@ -681,6 +686,11 @@ internal class CopyContentParser(context: ContentLoaderContext) :
             }
         }
 
+        // A successful but inconsistent response must not overwrite the catalogue with an empty result.
+        if (chapters.isEmpty() && hasAdvertisedChapters) {
+            throw ParseException("拷贝漫画详情显示有章节，但未返回可用目录，请检查访问权限或稍后重试", detailUrl)
+        }
+
         return manga.copy(
             title = title,
             coverUrl = cover,
@@ -703,7 +713,13 @@ internal class CopyContentParser(context: ContentLoaderContext) :
     ): JSONArray {
         val url = "https://$base/api/v3/comic/$mangaUrl/group/$groupPath/chapters" +
             "?limit=100&offset=$offset&_update=true"
-        return apiGetJson(url, headers).optJSONObject("results")?.optJSONArray("list") ?: JSONArray()
+        val results = apiGetJson(url, headers).optJSONObject("results")
+        val list = results?.optJSONArray("list")
+            ?: throw ParseException("拷贝漫画章节目录缺少 results.list", url)
+        if (list.length() == 0 && results.optInt("total") > offset) {
+            throw ParseException("拷贝漫画章节目录在第 ${offset + 1} 条处意外中断，请稍后重试", url)
+        }
+        return list
     }
 
     @OptIn(InternalParsersApi::class)
