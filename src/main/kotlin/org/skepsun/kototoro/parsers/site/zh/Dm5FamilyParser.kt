@@ -40,11 +40,26 @@ internal abstract class Dm5FamilyParser(
         val cid = request.url.queryParameter("cid")
         if (cid != null && request.url.host != domain) {
             val newReq = request.newBuilder()
-                .header("Referer", "https://$domain/m$cid/")
+                .header("Referer", imageReferer(cid, request.header("Referer")))
                 .build()
             return chain.proceed(newReq)
         }
         return chain.proceed(request)
+    }
+
+    private fun imageReferer(cid: String, explicit: String?): String {
+        val legacy = "https://$domain/m$cid/"
+        if (source != ContentParserSource.JISUMANGA) return legacy
+        // Jisu's CDN requires the numbered /chN-CID/ reader, not the /mCID/ alias.
+        // Prefer the page header, also for readers that recreate the parser between calls.
+        val chapter = explicit?.takeIf { isJisuReader(it, cid) }
+            ?: synchronized(sessionCache) { sessionCache[cid]?.chapterUrl }
+        return chapter?.takeIf { isJisuReader(it, cid) } ?: legacy
+    }
+
+    private fun isJisuReader(url: String, cid: String): Boolean {
+        val path = url.removePrefix("https://$domain")
+        return path != url && JISU_READER.matchEntire(path)?.groupValues?.get(1) == cid
     }
 
     override val authUrl: String
@@ -122,11 +137,15 @@ internal abstract class Dm5FamilyParser(
         synchronized(sessionCache) {
             sessionCache[session.cid] = session
         }
+        val imageHeaders = if (source == ContentParserSource.JISUMANGA && isJisuReader(chapterUrl, session.cid)) {
+            mapOf("Referer" to chapterUrl)
+        } else null
         return (1..session.imageCount).map { pageNum ->
             ContentPage(
                 id = generateUid("${chapter.url}#p=$pageNum"),
                 url = "${chapter.url}#cid=${session.cid}&p=$pageNum",
-                preview = chapterUrl,
+                preview = if (imageHeaders == null) chapterUrl else null,
+                headers = imageHeaders,
                 source = source,
             )
         }
@@ -143,7 +162,7 @@ internal abstract class Dm5FamilyParser(
         val session = synchronized(sessionCache) { sessionCache[cid] }
             ?: run {
                 val chapterUrl = page.preview?.toAbsoluteUrl(domain)
-                    ?: "https://$domain${page.url.substringBefore('#')}"
+                    ?: page.url.substringBefore('#').toAbsoluteUrl(domain)
                 val html = webClient.httpGet(chapterUrl, Headers.headersOf("Referer", "https://$domain/")).parseHtml().html()
                 parseChapterSession(html, chapterUrl).also {
                     synchronized(sessionCache) { sessionCache[it.cid] = it }
@@ -328,6 +347,7 @@ internal abstract class Dm5FamilyParser(
 
     protected companion object {
         private val BG_URL_REGEX = Regex("""url\(['"]?([^'")]+)['"]?\)""")
+        private val JISU_READER = Regex("""^/ch\d+-(\d+)/?$""")
         private val CHAPTER_HREF_REGEX = Regex("""^/(?:m\d+|ch\d+-\d+)/?$""")
         private val PACKED_REGEX = Regex("""\}\('(.*)',(\d+),(\d+),'(.*)'\.split\('\|'\)""", RegexOption.DOT_MATCHES_ALL)
         private val WORD_REGEX = Regex("""\b\w+\b""")

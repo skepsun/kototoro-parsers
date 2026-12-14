@@ -56,9 +56,8 @@ class Dm5FamilyIntegrationTest {
 
         val firstImg = parser.getPageUrl(pages.first())
         val lastImg = parser.getPageUrl(pages.last())
-        val referer = pages.first().preview ?: "https://${parser.domain}/"
-        verifyImage(firstImg, referer)
-        verifyImage(lastImg, referer)
+        verifyImage(parser, firstImg, pages.first().headers?.get("Referer"))
+        verifyImage(parser, lastImg, pages.last().headers?.get("Referer"))
     }
 
     private suspend fun findReadableManga(
@@ -72,13 +71,14 @@ class Dm5FamilyIntegrationTest {
         error("${parser.source.name} 前 15 部作品均无可读章节")
     }
 
-    private suspend fun verifyImage(url: String, referer: String) {
-        ContentLoaderContextMock.httpClient.newCall(
-            Request.Builder().url(url).header("Referer", referer).get().build(),
+    private suspend fun verifyImage(parser: Dm5FamilyParser, url: String, referer: String?) {
+        val client = ContentLoaderContextMock.httpClient.newBuilder().addInterceptor(parser).build()
+        client.newCall(
+            Request.Builder().url(url).header("Referer", referer ?: "https://${parser.domain}/").build(),
         ).await().use { resp ->
-            assertTrue(resp.isSuccessful, "图片不可访问: HTTP ${resp.code} ($url)")
+            assertTrue(resp.isSuccessful, "图片不可访问: HTTP ${resp.code}")
             val type = resp.header("Content-Type").orEmpty()
-            assertTrue(type.startsWith("image/"), "响应类型非图片: $type ($url)")
+            assertTrue(type.startsWith("image/"), "响应类型非图片: $type")
         }
     }
 }
