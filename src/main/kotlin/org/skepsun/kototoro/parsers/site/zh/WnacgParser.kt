@@ -8,6 +8,7 @@ import org.jsoup.nodes.Element
 import org.skepsun.kototoro.parsers.ContentLoaderContext
 import org.skepsun.kototoro.parsers.ContentParserAuthProvider
 import org.skepsun.kototoro.parsers.ContentParserCredentialsAuthProvider
+import org.skepsun.kototoro.parsers.DirectListPageProvider
 import org.skepsun.kototoro.parsers.FavoritesProvider
 import org.skepsun.kototoro.parsers.FavoritesSyncProvider
 import org.skepsun.kototoro.parsers.CategorizedFavoritesProvider
@@ -49,6 +50,7 @@ import org.jsoup.HttpStatusException
 @ContentSourceParser("WNACG", "紳士漫畫", "zh", type = ContentType.HENTAI_MANGA)
 internal class WnacgParser(context: ContentLoaderContext) :
     PagedContentParser(context, ContentParserSource.WNACG, 30),
+    DirectListPageProvider,
     FavoritesSyncProvider,
     CategorizedFavoritesProvider,
     ContentParserAuthProvider,
