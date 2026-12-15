@@ -1,6 +1,8 @@
 package org.skepsun.kototoro.parsers.site.en
 
 import okhttp3.Headers
+import okhttp3.Request
+import org.jsoup.HttpStatusException
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.skepsun.kototoro.parsers.Broken
@@ -10,6 +12,8 @@ import org.skepsun.kototoro.parsers.ContentSourceParser
 import org.skepsun.kototoro.parsers.config.ConfigKey
 import org.skepsun.kototoro.parsers.core.PagedContentParser
 import org.skepsun.kototoro.parsers.exception.AuthRequiredException
+import org.skepsun.kototoro.parsers.exception.NotFoundException
+import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.ContentRating
 import org.skepsun.kototoro.parsers.model.ContentType
 import org.skepsun.kototoro.parsers.model.Content
@@ -19,12 +23,14 @@ import org.skepsun.kototoro.parsers.model.ContentListFilterCapabilities
 import org.skepsun.kototoro.parsers.model.ContentListFilterOptions
 import org.skepsun.kototoro.parsers.model.ContentPage
 import org.skepsun.kototoro.parsers.model.ContentParserSource
+import org.skepsun.kototoro.parsers.model.ContentSource
 import org.skepsun.kototoro.parsers.model.ContentTag
 import org.skepsun.kototoro.parsers.model.ContentTagGroup
 import org.skepsun.kototoro.parsers.model.RATING_UNKNOWN
 import org.skepsun.kototoro.parsers.model.SortOrder
 import org.skepsun.kototoro.parsers.util.attrAsRelativeUrl
 import org.skepsun.kototoro.parsers.util.attrOrNull
+import org.skepsun.kototoro.parsers.util.await
 import org.skepsun.kototoro.parsers.util.generateUid
 import org.skepsun.kototoro.parsers.util.getCookies
 import org.skepsun.kototoro.parsers.util.parseHtml
@@ -32,6 +38,7 @@ import org.skepsun.kototoro.parsers.util.toAbsoluteUrl
 import org.skepsun.kototoro.parsers.util.toAbsoluteUrlOrNull
 import org.skepsun.kototoro.parsers.util.toRelativeUrl
 import org.skepsun.kototoro.parsers.util.urlEncoded
+import java.net.HttpURLConnection
 import java.util.ArrayDeque
 import java.util.EnumSet
 import java.util.Locale
@@ -87,7 +94,7 @@ internal abstract class SimpcityBaseParser(
         }
 
         logDebug("getFilterOptions: fetching from network")
-        val homeDoc = webClient.httpGet("https://$domain/", getRequestHeaders()).parseHtml()
+        val homeDoc = fetchDocument("https://$domain/")
         val forumTags = parseForumTags(homeDoc)
         val homeLabelTags = parseHomeLabelTags(homeDoc)
         
@@ -134,7 +141,7 @@ internal abstract class SimpcityBaseParser(
 
     override suspend fun getUsername(): String {
         if (!isAuthorized()) throw AuthRequiredException(source)
-        val doc = webClient.httpGet("https://$domain/account/", getRequestHeaders()).parseHtml()
+        val doc = fetchDocument("https://$domain/account/")
         if (isLoginPage(doc)) throw AuthRequiredException(source)
         return doc.selectFirst("a.p-navgroup-link--user, .menu-userDetails a.username, h1.memberHeader-name span")
             ?.text()
@@ -167,7 +174,7 @@ internal abstract class SimpcityBaseParser(
             }
         }
         logDebug("getListPage: page=$page order=$order url=$url tags=${filter.tags.size}")
-        val doc = webClient.httpGet(url, getRequestHeaders()).parseHtml()
+        val doc = fetchDocument(url)
         logDocShape("getListPage.primary", doc)
         logPaginationState("getListPage.primary", doc, page)
         if (isLoginPage(doc)) {
@@ -194,7 +201,7 @@ internal abstract class SimpcityBaseParser(
         if (page <= 1) {
             val homeUrl = "https://$domain/"
             logDebug("getListPage: fallback to home url=$homeUrl")
-            val homeDoc = webClient.httpGet(homeUrl, getRequestHeaders()).parseHtml()
+            val homeDoc = fetchDocument(homeUrl)
             logDocShape("getListPage.homeFallback", homeDoc)
             logPaginationState("getListPage.homeFallback", homeDoc, page)
             if (isLoginPage(homeDoc)) throw AuthRequiredException(source)
@@ -217,7 +224,7 @@ internal abstract class SimpcityBaseParser(
             prefixIds = emptyList(),
         )
         logDebug("getListPage: fallback to safe forum url=$safeForumUrl")
-        val safeDoc = webClient.httpGet(safeForumUrl, getRequestHeaders()).parseHtml()
+        val safeDoc = fetchDocument(safeForumUrl)
         logDocShape("getListPage.safeForumFallback", safeDoc)
         logPaginationState("getListPage.safeForumFallback", safeDoc, page)
         if (isLoginPage(safeDoc)) throw AuthRequiredException(source)
@@ -237,7 +244,7 @@ internal abstract class SimpcityBaseParser(
 
     override suspend fun getDetails(manga: Content): Content {
         val threadUrl = manga.url.toAbsoluteUrl(domain)
-        val doc = webClient.httpGet(threadUrl, getRequestHeaders()).parseHtml()
+        val doc = fetchDocument(threadUrl)
         if (isLoginPage(doc)) throw AuthRequiredException(source)
         val titleElement = doc.selectFirst("h1.p-title-value")
         titleElement?.select(".label")?.remove()
@@ -305,7 +312,7 @@ internal abstract class SimpcityBaseParser(
         val chapterPath = chapter.url.substringBefore(REPLY_CHAPTER_MARKER)
             .ifBlank { chapter.url }
         val firstPageUrl = chapterPath.toAbsoluteUrl(domain)
-        val firstDoc = webClient.httpGet(firstPageUrl, getRequestHeaders()).parseHtml()
+        val firstDoc = fetchDocument(firstPageUrl)
         if (isLoginPage(firstDoc)) throw AuthRequiredException(source)
 
         val pageUrls = when {
@@ -324,7 +331,7 @@ internal abstract class SimpcityBaseParser(
             val doc = if (index == 0 && normalizeThreadPath(path) == normalizeThreadPath(chapterPath)) {
                 firstDoc
             } else {
-                webClient.httpGet(url, getRequestHeaders()).parseHtml()
+                fetchDocument(url)
             }
             if (isLoginPage(doc)) throw AuthRequiredException(source)
             if (isReplyChapter) {
@@ -369,6 +376,67 @@ internal abstract class SimpcityBaseParser(
         .add("Upgrade-Insecure-Requests", "1")
         .build()
 
+    /**
+     * SimpCity 全站由 DDoS-Guard 的 JS 挑战保护：普通 HTTP 客户端拿到 403 + 挑战页，
+     * 放行与否取决于浏览器验证。所有站内页面请求都走这里，统一识别挑战页并转交宿主浏览器验证。
+     */
+    private suspend fun fetchDocument(url: String): Document = fetchPage(url).document
+
+    private suspend fun fetchPage(url: String): FetchedPage {
+        val request = Request.Builder()
+            .url(url)
+            .get()
+            .headers(getRequestHeaders())
+            .tag(ContentSource::class.java, source)
+            .build()
+        val response = context.httpClient.newCall(request).await()
+        val code = response.code
+        val server = response.header("server")
+        val finalUrl = response.request.url.toString()
+        val doc = response.parseHtml()
+        if (isDDoSGuardChallenge(code, server, doc)) {
+            requestBrowserVerification(url)
+        }
+        if (code !in 200..299) {
+            if (code == HttpURLConnection.HTTP_NOT_FOUND) {
+                throw NotFoundException("Not Found", url)
+            }
+            throw HttpStatusException("HTTP $code", code, url)
+        }
+        return FetchedPage(doc, finalUrl)
+    }
+
+    /**
+     * DDoS-Guard 挑战页特征：标题为 DDoS-Guard，或带有其专属脚本 / data-ddg-origin 标记。
+     * 仅凭 `server: ddos-guard` 不够——正常放行的页面也带这个头，所以 403/503 时还要确认
+     * 页面上没有 XenForo 页面骨架，避免把站点自己的权限错误页误判为挑战页。
+     */
+    internal fun isDDoSGuardChallenge(code: Int, server: String?, doc: Document): Boolean {
+        if (doc.title().contains("ddos-guard", ignoreCase = true)) return true
+        if (doc.selectFirst(DDOS_GUARD_CHALLENGE_SELECTOR) != null) return true
+        val challengeStatus = code == HttpURLConnection.HTTP_FORBIDDEN ||
+            code == HttpURLConnection.HTTP_UNAVAILABLE
+        val servedByDDoSGuard = server?.contains("ddos-guard", ignoreCase = true) == true
+        return challengeStatus && servedByDDoSGuard &&
+            doc.selectFirst("html[data-template], .p-body, .p-nav") == null
+    }
+
+    /**
+     * 交给宿主浏览器完成 DDoS-Guard 验证。没有浏览器能力的环境（CLI、测试）里
+     * requestBrowserAction 会抛 UnsupportedOperationException，这里退化成可读的解析错误。
+     */
+    private fun requestBrowserVerification(url: String): Nothing {
+        try {
+            context.requestBrowserAction(this, url)
+        } catch (e: UnsupportedOperationException) {
+            throw ParseException(
+                "SimpCity 被 DDoS-Guard 浏览器验证拦截：请在应用内打开本源，完成验证后再试",
+                url,
+                e,
+            )
+        }
+    }
+
     private fun getPlayHeaders(videoUrl: String, threadUrl: String? = null): Map<String, String> {
         val headers = mutableMapOf<String, String>()
         val videoDomain = domainOf(videoUrl)
@@ -407,20 +475,20 @@ internal abstract class SimpcityBaseParser(
             append("/search/search?keywords=").append(query.urlEncoded())
             append("&o=date")
         }
-        val firstResp = webClient.httpGet(searchUrl, getRequestHeaders())
-        val firstDoc = firstResp.parseHtml()
+        val firstPage = fetchPage(searchUrl)
+        val firstDoc = firstPage.document
         val resolvedSearchUrl = firstDoc.selectFirst("link[rel='canonical']")
             ?.attr("href")
             ?.takeIf { it.isNotBlank() }
             ?.let { if (it.startsWith("/")) "https://$domain$it" else it }
-            ?: firstResp.request.url.toString()
+            ?: firstPage.url
         val targetUrl = if (page <= 1) {
             resolvedSearchUrl
         } else {
             buildSearchPageUrl(resolvedSearchUrl, query, page)
         }
         logDebug("searchThreads: page=$page query=$query resolved=$resolvedSearchUrl target=$targetUrl")
-        val doc = if (targetUrl == resolvedSearchUrl) firstDoc else webClient.httpGet(targetUrl, getRequestHeaders()).parseHtml()
+        val doc = if (targetUrl == resolvedSearchUrl) firstDoc else fetchDocument(targetUrl)
         logDocShape("searchThreads", doc)
         logPaginationState("searchThreads", doc, page)
         if (isLoginPage(doc)) {
@@ -804,7 +872,7 @@ internal abstract class SimpcityBaseParser(
         pagePaths.forEachIndexed { pageIndex, path ->
             val doc = if (pageIndex == 0) firstDoc else {
                 kotlinx.coroutines.delay(400)
-                webClient.httpGet(path.toAbsoluteUrl(domain), getRequestHeaders()).parseHtml()
+                fetchDocument(path.toAbsoluteUrl(domain))
             }
             if (isLoginPage(doc)) throw AuthRequiredException(source)
             
@@ -843,7 +911,7 @@ internal abstract class SimpcityBaseParser(
         val chapters = ArrayList<ContentChapter>()
         var ordinal = 1
         pagePaths.forEachIndexed { pageIndex, path ->
-            val doc = if (pageIndex == 0) firstDoc else webClient.httpGet(path.toAbsoluteUrl(domain), getRequestHeaders()).parseHtml()
+            val doc = if (pageIndex == 0) firstDoc else fetchDocument(path.toAbsoluteUrl(domain))
             if (isLoginPage(doc)) throw AuthRequiredException(source)
             val posts = doc.select("article.message--post, article[data-content^='post-'], li.message")
             posts.forEach { post ->
@@ -904,7 +972,7 @@ internal abstract class SimpcityBaseParser(
         cachedPrefixTags[forumPath]?.takeIf { (now - lastCacheTime) < CACHE_TTL }?.let { return it }
 
         val url = forumPath.toAbsoluteUrl(domain)
-        val doc = webClient.httpGet(url, getRequestHeaders()).parseHtml()
+        val doc = fetchDocument(url)
         logDocShape("fetchPrefixTags", doc)
         if (isLoginPage(doc)) throw AuthRequiredException(source)
         val tags = LinkedHashSet<ContentTag>()
@@ -1425,6 +1493,11 @@ internal abstract class SimpcityBaseParser(
         val kind: MediaKind,
     )
 
+    private data class FetchedPage(
+        val document: Document,
+        val url: String,
+    )
+
     private enum class MediaKind { IMAGE, VIDEO, EMBED }
 
     private companion object {
@@ -1459,6 +1532,11 @@ internal abstract class SimpcityBaseParser(
         private const val MAX_ALL_PAGES_SCAN = 20
         private const val MAX_REPLY_CHAPTER_SCAN_PAGES = 20
         private const val MAX_REPLY_CHAPTER_COUNT = 500
+        private const val DDOS_GUARD_CHALLENGE_SELECTOR =
+            "body[data-ddg-origin], " +
+                "script[src*='check.ddos-guard.net'], " +
+                "script[src*='/.well-known/ddos-guard/'], " +
+                "link[href*='/.well-known/ddos-guard/']"
 
         private var cachedForumTags: Set<ContentTag>? = null
         private var cachedHomeLabelTags: Set<ContentTag>? = null
