@@ -1,19 +1,13 @@
-# 酷番 / 午夜TV / Yelive 直播 接口备忘
+# 酷番（kubb.tv）接口备忘
 
-记录三套站点在 2026-11 逆向得到的接口约定，供解析器维护时对照。线上验证脚本见
-`src/test/kotlin/org/skepsun/kototoro/parsers/site/zh/{Kubb,Wuye,Yelive}IntegrationTest.kt`。
+记录 kubb.tv 在 2026-11 逆向得到的接口约定，供解析器维护时对照。线上验证脚本见
+`src/test/kotlin/org/skepsun/kototoro/parsers/site/zh/KubbIntegrationTest.kt`。
 
-三站在中国大陆均被 Cloudflare 拦截（`www.kubb.tv` / `www.wuye.tv` 直接访问返回 403 硬阻断），
-只有 `zh.yelive.tv` 用完整浏览器 UA 可直连，验证时统一走代理。
+站点在中国大陆被 Cloudflare 拦截（`www.kubb.tv` 直接访问返回 403 硬阻断），验证时走代理。
 
-## 1. 酷番系（kubb.tv / wuye.tv）
+## 酷番（kubb.tv）
 
-同一套 Angular 应用 + 同一后端，`cinema` 区分主站与成人分站：
-
-| 站点 | cinema | 主域 | 接口子域 |
-| --- | --- | --- | --- |
-| kubb.tv | 1 | `www.kubb.tv` | `m10.kubb.tv`（`/api`、`/v3`） |
-| wuye.tv | 2 | `www.wuye.tv` | `api8.wuye.tv`（`/api`、`/v3`） |
+Angular 应用，`cinema=1`；接口在 `m10.kubb.tv`（`/api`、`/v3`）。
 
 ### 签名
 
@@ -23,9 +17,8 @@ url = base + path + "?" + query + "&vv=" + vv + "&pub=" + publicKey
 ```
 
 - `query` 必须保持请求时的原始顺序，参与签名的是整体小写后的字符串。
-- 密钥对随首页 HTML 内联在 `pConfig` 中：`{"publicKey":"...","privateKey":"..."}`
-  （wuye 的 `privateKey` 是单元素数组）。首页位置：
-  `https://<主域>/` → 正则 `"pConfig":\{"publicKey":"([^"]+)"` / `"privateKey":(?:\[)?"([^"]+)"`。
+- 密钥对随首页 HTML 内联在 `pConfig` 中：`{"publicKey":"...","privateKey":"..."}`。首页位置：
+  `https://www.kubb.tv/` → 正则 `"pConfig":\{"publicKey":"([^"]+)"` / `"privateKey":(?:\[)?"([^"]+)"`。
 - 页面里也出现过更长的动态 `pub`，但用静态密钥算出的签名同样被接受，无需保持会话。
 - `/api`、`/v3` 路径若缺少 `v=1`，App 会补上；解析器统一显式带上 `v=1` 参与签名。
 
@@ -55,23 +48,3 @@ url = base + path + "?" + query + "&vv=" + vv + "&pub=" + publicKey
   解析器不做绕过，只在章节标题写成「预览（需 N 金币解锁）」并加「需付费」标签。
 - `flvPathList[]` 同时给出 `result`（HLS 时是 m3u8，`isHls=true`）和 `dashResult`，
   m3u8 走 `pipecdn.vip`，mp4 走 `global-cdn.me`。解析器优先返回 HLS 线路。
-
-## 2. Yelive 直播（zh.yelive.tv）
-
-Stripchat 白标站（`WHITE_LABEL_ID=yelivetv`、`CANONICAL=https://stripchat.com`）。
-
-| 用途 | 地址 | 说明 |
-| --- | --- | --- |
-| 列表 | `/api/front/v2/models?primaryTag=girls&limit=N&offset=M` | 返回多个推荐分组，首个分组是地理位置固定的推荐位 |
-| 搜索 | `/api/front/v4/models/search/suggestion?query=&limit=&primaryTag=` | 只有 suggestion 接口可用 |
-| 模型详情 | `/api/front/models/{id}` | 只返回 id/username/isLive 等基础字段 |
-| 直播流 | `/api/front/v2/models/{id}/cam` | `cam.streamName`，需要登录态才能拿到 |
-| HLS | `https://edge-hls.doppiocdn.net/hls/{streamName}/master/{streamName}.m3u8` | 站点模板 `hlsStreamUrlTemplate` |
-
-- 列表和搜索的 `offset` 实际不生效（返回的第一页模型固定），因此解析器只加载第一页，
-  并把各推荐分组去重合并。
-- 头像/预览图的相对路径需要拼 `https://static-proxy.strpst.com`。
-- 详情优先用 `/api/front/models/{id}`（冷启动也可靠），开播状态与流名再补一次
-  `/api/front/v2/models/{id}/cam`（`cam.isCamAvailable` / `cam.streamName`）；
-  只有用户名（旧数据、搜索结果）时退回搜索建议接口按用户名精确匹配。
-- `streamName` 在列表数据里通常等于模型 id，解析器优先用列表里的字段。
