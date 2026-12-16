@@ -1,0 +1,35 @@
+{
+    "code": 200,
+    "message": "OK",
+    "total": 1,
+    "data": {
+        "since": -1,
+        "total": 1,
+        "hit": [
+            {
+                "id": 21881,
+                "title": "错撩",
+                "vertical_image_url": "https://hs1-f2.v3mh.com/image/240102/qLTIUuLow.webp-w320.w",
+                "cover_image_url": "https://hs1-f2.v3mh.com/image/240103/WcEIZscBe.webp-w750",
+                "comics_count": 216,
+                "user": {
+                    "id": 1436884246,
+                    "nickname": "翘摇（原著）+绿绿绿酱"
+                },
+                "category": [
+                    "恋爱",
+                    "总裁"
+                ],
+                "tags": [
+                    {
+                        "title": "漫画"
+                    }
+                ],
+                "description": "财经美女记者郑书意竟遭遇渣男劈腿？怎么可能就此放任渣男和白莲小三双宿双飞！在看到小三舅舅的连号劳斯莱斯那一刻，郑书意心生一计，走上了啼笑皆非的泡总裁之路，臭渣男不是想少奋斗二十年吗？那我就成为你和小三的小舅妈！…… 【独家/每月5、15、25号更新  责编：33】",
+                "one_sentence": "高冷霸总×绝美记者",
+                "sub_title": "恋爱 总裁"
+            }
+        ],
+        "node_name": "相关漫画"
+    }
+}
