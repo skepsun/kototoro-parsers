@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": 7,
+      "slug": "sample",
+      "title": "Sample Gallery",
+      "type": "gallery",
+      "isAi": false,
+      "thumbnail": "https://m.porn3dx.com/media/gallery/thumb.jpg",
+      "preview": null,
+      "mediaCount": 2,
+      "viewCount": 10,
+      "likeCount": 1,
+      "author": "Sample Author",
+      "publishedAt": "2026-12-16T00:00:00.000Z"
+    }
+  ],
+  "hasMore": false
+}

@@ -63,6 +63,13 @@ class YhdmTest {
     }
 
     @Test
+    fun `list page accepts absolute cdn cover urls`() {
+        val item = parser.parseListPage(fixture("list_absolute_cover.html")).single()
+        assertEquals("奇妙萌可之奇迹公主", item.title)
+        assertEquals("https://site88.vip/media/backdrops/tv-283010.webp", item.coverUrl)
+    }
+
+    @Test
     fun `detail page reads ld json and every episode`() {
         val doc = fixture("detail.html")
         val ld = parser.parseLdJson(doc)

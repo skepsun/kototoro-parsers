@@ -38,12 +38,12 @@ internal class Baozimh(context: ContentLoaderContext) :
 	FavoritesSyncProvider {
 
 	override val configKeyDomain = ConfigKey.Domain(
-		"bzmgcn.com",
-		"baozimhcn.com",
 		"webmota.com",
 		"kukuc.co",
 		"twmanga.com",
 		"dinnerku.com",
+		"bzmgcn.com",
+		"baozimhcn.com",
 		"baozimh.com",
 	)
 
@@ -252,25 +252,18 @@ internal class Baozimh(context: ContentLoaderContext) :
 		val selectTag = doc.select(".tag-list span.tag").drop(1)
 		val tags = selectTag.mapNotNullToSet { tagMap[it.text()] }
 		val chapterElements = doc.select("#chapter-items .comics-chapters a, #chapters_other_list .comics-chapters a")
-		println("BAOZI DEBUG: url=$url, code=${response.code}, chapterElements size=${chapterElements.size}")
-		
 		val (chapters, chaptersReversed) = if (chapterElements.isNotEmpty()) {
 			chapterElements to false
 		} else {
 			val fallback = doc.select(".comics-chapters a, .comics-chapters__item")
-			println("BAOZI DEBUG: fallback size=${fallback.size}")
-			if (fallback.isEmpty()) {
-				println("BAOZI DEBUG: title=${doc.title()}, html snippet=${doc.body().html().take(500)}")
-			}
 			// fallback for newer site structure or "latest chapters" only view
 			fallback to true
 		}
-		println("BAOZI DEBUG: final chapters size=${chapters.size}, reversed=$chaptersReversed")
 		return manga.copy(
 			description = doc.selectFirst(".comics-detail__desc")?.text().orEmpty(),
 			state = when (state) {
-				"連載中" -> ContentState.ONGOING
-				"已完結" -> ContentState.FINISHED
+				"連載中", "连载中" -> ContentState.ONGOING
+				"已完結", "已完结" -> ContentState.FINISHED
 				else -> null
 			},
 			tags = tags,
@@ -292,8 +285,8 @@ internal class Baozimh(context: ContentLoaderContext) :
 	}
 
 	override suspend fun getPages(chapter: ContentChapter): List<ContentPage> {
-		// 使用 App 版链接获取内容，更高效且包含原图
-		// 格式类似：https://appcn.baozimh.com/baozimhapp/comic/chapter/{comicId}/{section}_{chapter}.html
+		// 2026-12 实测：旧 appcn 域已挂 Cloudflare 挑战，镜像站阅读页是
+		// /comic/chapter/{comicId}/{section}_{chapter}.html，图片直接放在 .comic-contain 下。
 		val comicId = when {
 			chapter.url.contains("/comic/") -> {
 				chapter.url.substringAfterLast("/comic/").substringBefore("/")
@@ -310,27 +303,27 @@ internal class Baozimh(context: ContentLoaderContext) :
 		}
 		val epId = "${sectionSlot}_${chapterSlot}"
 
-		val appUrl = "https://appcn.baozimh.com/baozimhapp/comic/chapter/$comicId/$epId.html"
+		val pageUrl = "https://$baseUrl/comic/chapter/$comicId/$epId.html"
 
 		val response = webClient.httpGet(
-			url = appUrl,
+			url = pageUrl,
 			extraHeaders = Headers.headersOf(
 				"Referer", "https://$baseUrl/",
 				"Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
 				"Sec-CH-UA", "\"Microsoft Edge\";v=\"143\", \"Chromium\";v=\"143\", \"Not A(Brand\";v=\"24\"",
 				"Sec-CH-UA-Mobile", "?0",
 				"Sec-CH-UA-Platform", "\"macOS\"",
-				"Host", "appcn.baozimh.com"
 			)
 		)
 		if (CloudFlareHelper.checkResponseForProtection(response) != CloudFlareHelper.PROTECTION_NOT_DETECTED) {
-			context.requestBrowserAction(this, appUrl)
+			context.requestBrowserAction(this, pageUrl)
 		}
 		val doc = response.parseHtml()
-		val imageNodes = doc.select(".comic-contain .chapter-img")
+		val imageNodes = doc.select(".comic-contain .chapter-img .comic-contain__item")
+			.ifEmpty { doc.select(".comic-contain .comic-contain__item") }
 		
 		return imageNodes.mapNotNull { node ->
-			val imgUrl = node.selectFirst(".comic-contain__item")?.attrOrNull("data-src") ?: return@mapNotNull null
+			val imgUrl = (node.attrOrNull("data-src") ?: node.attrOrNull("src")) ?: return@mapNotNull null
 			
 			// 1. 替换 /w640/ 为 / 以获取原图
 			var processedUrl = imgUrl.replace("/w640/", "/")

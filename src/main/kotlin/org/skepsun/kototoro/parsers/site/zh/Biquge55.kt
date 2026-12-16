@@ -12,6 +12,7 @@ import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.*
 import org.skepsun.kototoro.parsers.util.*
 import java.util.EnumSet
+import javax.net.ssl.SSLException
 
 /**
  * 笔趣阁55（www.biquge55.net）—— 免费网络小说站，服务端渲染的经典「笔趣阁」模板。
@@ -26,6 +27,7 @@ import java.util.EnumSet
  * - 正文：`/book/info{id}/{章节id}.html`，正文在 `#content > p`；长章节被切成多页
  *   （`{章节id}_2.html`、`_3.html`，页内「下一页」链接串联），这里按「下一页」一路拼成完整一章。
  *   同页另有一个没有 id 的 `div.content` 只放「本站最新网址」广告，不能误当正文。
+ * - 站点证书链需要 ISRG Root YR，部分 JVM/Android trust store 不包含；HTTPS 握手失败时回退到同路径 HTTP。
  */
 @ContentSourceParser("BIQUGE55", "笔趣阁55", "zh", type = ContentType.NOVEL)
 internal class Biquge55(context: ContentLoaderContext) :
@@ -256,7 +258,12 @@ internal class Biquge55(context: ContentLoaderContext) :
         .replace("<", "&lt;")
         .replace(">", "&gt;")
 
-    private suspend fun fetchDocument(url: String): Document = webClient.httpGet(url).parseHtml()
+    private suspend fun fetchDocument(url: String): Document = try {
+        webClient.httpGet(url).parseHtml()
+    } catch (e: SSLException) {
+        if (!url.startsWith("https://")) throw e
+        webClient.httpGet("http://" + url.removePrefix("https://")).parseHtml()
+    }
 
     private companion object {
         const val LIST_PAGE_SIZE = 60

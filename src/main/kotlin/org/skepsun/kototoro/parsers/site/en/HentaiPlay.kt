@@ -137,15 +137,19 @@ internal class HentaiPlay(context: ContentLoaderContext) :
         val response = webClient.httpGet(chapterUrl, getRequestHeaders())
         val doc = response.parseHtml()
 
-        val serverButtons = doc.select("[data-video], [data-url]")
-        if (serverButtons.isNotEmpty()) {
-            return serverButtons.mapIndexed { index, btn ->
-                val videoUrl = btn.attr("data-video").ifBlank { btn.attr("data-url") }
+        // 页面模板里可能有空的 data-url 占位按钮；空地址不能让后续探测落到站点首页，
+        // 应继续尝试 <video>/<source> 等真实播放源。
+        val serverButtons = doc.select("[data-video], [data-url]").mapIndexedNotNull { index, btn ->
+            val videoUrl = btn.attr("data-video").ifBlank { btn.attr("data-url") }
+            videoUrl.takeIf { it.isNotBlank() }?.let { url ->
                 ContentPage(
                     id = generateUid("${chapter.id}|$index"),
-                    url = videoUrl, preview = "Server $index", source = source,
+                    url = url, preview = "Server $index", source = source,
                 )
             }
+        }.distinctBy { it.url }
+        if (serverButtons.isNotEmpty()) {
+            return serverButtons
         }
 
         val videoEl = doc.selectFirst("video source[src], video[src], iframe[src]")

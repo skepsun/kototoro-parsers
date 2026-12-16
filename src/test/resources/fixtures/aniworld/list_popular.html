@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+<body>
+<div class="row">
+    <!-- 站点改版后卡片直接指向 /anime/{slug}，部分卡片带 /staffel-N；封面仍在卡片内 -->
+    <a class="show-card" href="/anime/foo/staffel-1">
+        <picture>
+            <img alt="Foo Show" src="/media/images/channel/desktop/foo?format=jpg">
+        </picture>
+        <span class="season-badge">Season 1</span>
+    </a>
+    <a class="show-card" href="/anime/foo/staffel-2">
+        <img alt="Foo Show" src="/media/images/channel/desktop/foo?format=jpg">
+    </a>
+    <a class="show-card" href="/anime/bar">
+        <img alt="Bar Show" src="/media/images/channel/desktop/bar?format=jpg">
+    </a>
+    <!-- 旧路径不存在了，不应被解析成名为 stream 的作品 -->
+    <a href="/anime/stream/old-title">Old Title</a>
+</div>
+</body>
+</html>

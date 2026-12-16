@@ -12,7 +12,9 @@ class Mh1234ParserTest {
 
     private val parser = Mh1234Parser(OfflineContentLoaderContext(mapOf(
         "https://m.wmh1234.com/comic/11247.html" to "mh1234/detail.html",
+        "https://m.wmh1234.com/comic/13704.html" to "mh1234/detail_new.html",
         "https://m.wmh1234.com/go/MTEyNDctMS1jaGVjaw" to "mh1234/redirect.html",
+        "https://m.wmh1234.com/comic/13704/1.html" to "mh1234/redirect.html",
         "https://reader.example/comic/11247/1" to "mh1234/reader.html",
     )))
 
@@ -60,5 +62,33 @@ class Mh1234ParserTest {
         val referer = firstPage.headers?.get("Referer")
         assertEquals("https://reader.example/comic/11247/1", referer)
         assertEquals(firstPage.url, parser.getPageUrl(firstPage))
+    }
+
+    @Test
+    fun testNewChapterPath() = runBlocking {
+        val content = Content(
+            id = 13704L,
+            title = "新模板漫画",
+            altTitles = emptySet(),
+            url = "13704",
+            publicUrl = "https://m.wmh1234.com/comic/13704.html",
+            rating = 0f,
+            contentRating = null,
+            coverUrl = null,
+            tags = emptySet(),
+            state = null,
+            authors = emptySet(),
+            source = parser.source,
+        )
+
+        val details = parser.getDetails(content)
+        assertEquals(listOf("第1话", "第2话"), details.chapters?.map { it.title })
+        assertEquals(
+            listOf("/comic/13704/1.html", "/comic/13704/2.html"),
+            details.chapters?.map { it.url },
+        )
+        val firstChapter = requireNotNull(details.chapters?.firstOrNull())
+        val pages = parser.getPages(firstChapter)
+        assertEquals(listOf("https://images.example/1.webp", "https://images.example/2.webp"), pages.map { it.url })
     }
 }

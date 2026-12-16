@@ -195,7 +195,11 @@ internal class Yhdm(context: ContentLoaderContext) :
             val path = NEXT_IMAGE_URL_PARAM.find(candidate)?.groupValues?.get(1)
                 ?.let { decodeUrlComponent(it) }
                 ?: candidate
-            if (path.startsWith("/media/") || path.startsWith("/_next/image")) {
+            // 2026-12 起站点图片改走绝对 CDN 地址（https://site88.vip/media/...），
+            // 站点自己的 /_next/image 代理和相对 /media/ 路径仍保留兼容。
+            if (path.startsWith("/media/") || path.startsWith("/_next/image") ||
+                path.startsWith("http://") || path.startsWith("https://")
+            ) {
                 return path.toAbsoluteUrl(host)
             }
         }

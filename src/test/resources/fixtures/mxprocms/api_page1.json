@@ -1,0 +1,34 @@
+{
+  "code": 1,
+  "msg": "",
+  "page": 1,
+  "pagecount": 4,
+  "limit": 10,
+  "total": 22,
+  "list": [
+    {
+      "vod_id": 101,
+      "type_id": 1,
+      "vod_name": "作品一",
+      "vod_pic": "https://img.example/101.jpg",
+      "detail_link": "/index.php/vod/detail/id/101.html",
+      "vod_time": "2026-12-16 10:00:00"
+    },
+    {
+      "vod_id": 102,
+      "type_id": 1,
+      "vod_name": "作品二",
+      "vod_pic": "//img.example/102.jpg",
+      "detail_link": "",
+      "vod_time": "2026-12-16 09:00:00"
+    },
+    {
+      "vod_id": 103,
+      "type_id": 1,
+      "vod_name": "",
+      "vod_pic": "",
+      "detail_link": "/index.php/vod/detail/id/103.html",
+      "vod_time": "2026-12-16 08:00:00"
+    }
+  ]
+}

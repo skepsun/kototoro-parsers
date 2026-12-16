@@ -87,15 +87,19 @@ internal class NovelHi(context: ContentLoaderContext) :
         val directoryUrl = doc.selectFirst("a[href$=/chapters]")?.absUrl("href")
             ?: throw ParseException("NovelHi: missing chapter directory", detailUrl)
         val directory = webClient.httpGet(directoryUrl, getRequestHeaders()).parseHtml()
-        val chapters = directory.select(".dirList a[href]").mapIndexed { index, el ->
-            val chUrl = el.absUrl("href").toHttpUrl().encodedPath
-            ContentChapter(
-                id = generateUid(chUrl), url = chUrl,
-                title = el.text().trim().ifEmpty { "Chapter ${index + 1}" },
-                number = index + 1f, uploadDate = 0L, volume = 0,
-                branch = null, scanlator = null, source = source,
-            )
-        }.toList()
+        // Desktop pages use .dirList, while the mobile user agent receives
+        // .mobile-chapter-list with the same chapter links.
+        val chapters = directory.select(".dirList a[href], .mobile-chapter-list a[href]")
+            .distinctBy { it.absUrl("href") }
+            .mapIndexed { index, el ->
+                val chUrl = el.absUrl("href").toHttpUrl().encodedPath
+                ContentChapter(
+                    id = generateUid(chUrl), url = chUrl,
+                    title = el.text().trim().ifEmpty { "Chapter ${index + 1}" },
+                    number = index + 1f, uploadDate = 0L, volume = 0,
+                    branch = null, scanlator = null, source = source,
+                )
+            }
         if (chapters.isEmpty()) throw ParseException("NovelHi: empty chapter directory", directoryUrl)
         return manga.copy(
             title = title, description = description ?: manga.description,

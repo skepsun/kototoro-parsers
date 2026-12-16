@@ -11,6 +11,7 @@ import org.skepsun.kototoro.parsers.model.*
 import org.skepsun.kototoro.parsers.network.UserAgents
 import org.skepsun.kototoro.parsers.util.*
 import java.util.EnumSet
+import javax.net.ssl.SSLException
 
 /**
  * cosplay啦（www.cosplayla.com）—— Cosplay 图集站点。
@@ -19,6 +20,7 @@ import java.util.EnumSet
  * - 频道分类：`/picture/?page={page}`（全部）、`/picture-4/?page={page}`（cos正片）、`/picture-5/?page={page}`（cos预告片），30 组/页。
  * - 站点 `/search/?search_id=1&kw=...` 会忽略关键词并返回默认列表，因此如实声明 `isSearchSupported = false`。
  * - 详情与图集：`/picture/picture-nr-{id}.html`，作品信息在 `.xinxi`，图片在 `.pic_list .p img[src]`。
+ * - 2026-12 起站点 HTTPS 证书过期，HTTP 仍可访问；请求先走 HTTPS，TLS 失败时回退到同路径 HTTP。
  */
 @ContentSourceParser("COSPLAYLA", "cosplay啦", "zh", type = ContentType.IMAGE_SET)
 internal class CosplayLaParser(context: ContentLoaderContext) :
@@ -58,18 +60,25 @@ internal class CosplayLaParser(context: ContentLoaderContext) :
     }
 
     override suspend fun getListPage(page: Int, order: SortOrder, filter: ContentListFilter): List<Content> {
-        val doc = webClient.httpGet(listUrl(page, filter)).parseHtml()
+        val doc = fetchDocument(listUrl(page, filter))
         return parseListDoc(doc)
     }
 
     override suspend fun getDetails(manga: Content): Content {
-        val doc = webClient.httpGet(manga.url.toAbsoluteUrl(domain)).parseHtml()
+        val doc = fetchDocument(manga.url.toAbsoluteUrl(domain))
         return parseDetails(doc, manga)
     }
 
     override suspend fun getPages(chapter: ContentChapter): List<ContentPage> {
-        val doc = webClient.httpGet(chapter.url.toAbsoluteUrl(domain)).parseHtml()
+        val doc = fetchDocument(chapter.url.toAbsoluteUrl(domain))
         return parsePages(doc, chapter.url)
+    }
+
+    private suspend fun fetchDocument(url: String): Document = try {
+        webClient.httpGet(url).parseHtml()
+    } catch (e: SSLException) {
+        if (!url.startsWith("https://")) throw e
+        webClient.httpGet("http://" + url.removePrefix("https://")).parseHtml()
     }
 
     internal fun listUrl(page: Int, filter: ContentListFilter): String {

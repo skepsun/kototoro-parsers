@@ -128,8 +128,9 @@ internal class Cg51(context: ContentLoaderContext) : PagedContentParser(
     /**
      * 列表封面属性。2026-10 模板改版把封面从 loadBannerDirect 脚本改成声明式背景加载
      * （image.20260416.js 读取 z-bg-loader-url），文章卡片里不再有 <img> 与内联脚本。
+     * 2026-12 起同一模板出现 x-bg-loader-url 变体，两种属性要一起识别。
      */
-    private val listCoverAttrs = listOf("z-bg-loader-url", "data-bg-loader-url")
+    private val listCoverAttrs = listOf("z-bg-loader-url", "x-bg-loader-url", "data-bg-loader-url")
 
     /** 旧模板：loadBannerDirect('封面地址', ...) 内联脚本 */
     private val bannerScriptRegex = Regex("""loadBannerDirect\s*\(\s*['"]([^'"]+)['"]""")
@@ -232,7 +233,10 @@ internal class Cg51(context: ContentLoaderContext) : PagedContentParser(
             cssBackgroundRegex.find(style)?.groupValues?.get(1)?.let { return it.sanitizeUrl() }
         }
 
-        return node.selectFirst("img")?.contentImageSrc()
+        // 兜底 img 时避开主题图标（卡片里常见的评论图标），它不是封面。
+        return node.select("img").firstNotNullOfOrNull { img ->
+            img.contentImageSrc()?.takeIf { src -> assetPathPrefixes.none { src.contains(it) } }
+        }
     }
 
     override suspend fun getDetails(manga: Content): Content {

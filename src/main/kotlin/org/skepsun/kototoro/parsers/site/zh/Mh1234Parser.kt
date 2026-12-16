@@ -161,11 +161,15 @@ internal class Mh1234Parser(context: ContentLoaderContext) :
     }
 
     override suspend fun getPages(chapter: ContentChapter): List<ContentPage> {
-        // 章节现在指向 /go/<token> 跳转页，页面 JS 再转到外部阅读器 reader.hqread.cc，
+        // 章节可能直接指向 /comic/{漫画}/{章节}.html（2026-12 起），也可能还是 /go/<token> 跳转页；
+        // 页面 JS 再转到外部阅读器 reader.hqread.cc。
         // 图片在阅读器页面以 img.reader-image[data-src] 提供。
-        // chapter.url 就是 /go/ 的 token（base64 章节 id）
-        val token = chapter.url.trim('/')
-        val goUrl = "https://${domain}/go/$token"
+        // 旧数据的 chapter.url 是 /go/ 的 token（base64 章节 id）。
+        val goUrl = when {
+            chapter.url.startsWith("http://") || chapter.url.startsWith("https://") -> chapter.url
+            chapter.url.startsWith("/comic/") -> "https://${domain}${chapter.url}"
+            else -> "https://${domain}/go/${chapter.url.trim('/')}"
+        }
         val goResp = webClient.httpGet(goUrl, getRequestHeaders())
         if (!goResp.isSuccessful) return emptyList()
         val readerUrl = parseReaderUrl(goResp.parseRaw()) ?: return emptyList()
@@ -207,23 +211,28 @@ internal class Mh1234Parser(context: ContentLoaderContext) :
 
     private fun parseChapters(doc: Document, manga: Content): List<ContentChapter> {
         // 新版目录倒序输出，恢复阅读顺序；旧版结构仍用于其他站点布局。
-        val modernItems = doc.select(".mint-chapter-grid a[href^=/go/]")
+        // 2026-12 起章节链接改为 /comic/{漫画}/{章节}.html；旧版仍是 /go/<token>。
+        val modernItems = doc.select(".mint-chapter-grid a[href]")
         val items = if (modernItems.isNotEmpty()) modernItems.reversed() else doc.select(".chapter-list .chapter-item")
         if (items.isEmpty()) return emptyList()
-        return items.mapIndexedNotNull { index, a ->
+        var chapterNumber = 0
+        return items.mapIndexedNotNull { _, a ->
             val href = a.attr("href")
-            // 章节目录现在只保留 /go/<base64 token> 跳转链接（另有 APP 观看占位项，需过滤）
-            if (!href.startsWith("/go/")) return@mapIndexedNotNull null
-            val token = href.substringAfter("/go/").trim('/')
-            if (token.isEmpty()) return@mapIndexedNotNull null
+            val isGoLink = href.startsWith("/go/")
+            val isComicLink = MODERN_CHAPTER_PATH.matches(href)
+            // 另有 APP 观看等占位项，需过滤
+            if (!isGoLink && !isComicLink) return@mapIndexedNotNull null
+            val chapterUrl = if (isGoLink) href.substringAfter("/go/").trim('/') else href
+            if (chapterUrl.isEmpty()) return@mapIndexedNotNull null
             val chapName = a.selectFirst(".chapter-title")?.text()?.trim() ?: a.text().trim()
+            chapterNumber += 1
             ContentChapter(
-                id = generateUid("$token-${manga.id}"),
+                id = generateUid("$chapterUrl-${manga.id}"),
                 // 站点是单一翻译、无分组语义：branch 保持 null（应用按系统默认语言合并展示）；
-                // token（base64 的"漫画ID-章节ID-校验"）即章节 id，getPages 用它重建跳转地址
-                url = token,
-                title = chapName.ifEmpty { "Ch ${index + 1}" },
-                number = (index + 1).toFloat(),
+                // 新版存章节页路径，旧版存 token，getPages 两种都能重建跳转地址
+                url = chapterUrl,
+                title = chapName.ifEmpty { "Ch $chapterNumber" },
+                number = chapterNumber.toFloat(),
                 volume = 0,
                 scanlator = null,
                 uploadDate = 0,
@@ -271,6 +280,7 @@ internal class Mh1234Parser(context: ContentLoaderContext) :
         private const val DEFAULT_TYPE = "-全部"
         private const val DEFAULT_STATUS = "-全部"
         private const val DEFAULT_REGION = "-全部"
+        private val MODERN_CHAPTER_PATH = Regex("""/comic/\d+/\d+\.html""")
 
         val TYPE_OPTIONS = listOf(
             "-全部" to "-全部",

@@ -58,7 +58,7 @@ class Cg51ParserTest {
     fun `list cover uses z-bg-loader-url in 2026 template`() {
         val result = parser.parseList(fixture("list_bg_loader.html"))
 
-        assertEquals(2, result.size)
+        assertEquals(3, result.size)
         // 2026-10 模板: 卡片里只有 div.blog-background[z-bg-loader-url]
         assertEquals("https://pic.example.com/cover-200001.jpeg", result[0].coverUrl)
         // 标题不带 post-card-info 里的"热门"角标
@@ -66,6 +66,9 @@ class Cg51ParserTest {
         // 备用写法: background-image 内联样式
         assertEquals("https://pic.example.com/cover-200002.jpeg", result[1].coverUrl)
         assertEquals("新模板标题乙 第二集", result[1].title)
+        // 2026-12 变体: x-bg-loader-url 优先于卡片里的评论图标
+        assertEquals("https://pic.example.com/cover-200003.jpeg", result[2].coverUrl)
+        assertEquals("新模板标题丙 第三集", result[2].title)
     }
 
     @Test

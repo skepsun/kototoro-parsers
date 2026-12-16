@@ -14,12 +14,15 @@ import org.skepsun.kototoro.parsers.model.SortOrder
 import java.util.Base64
 
 class NovelHiTest {
-    private fun context(contentFixture: String = "novelhi/content.json") = OfflineContentLoaderContext(mapOf(
+    private fun context(
+        contentFixture: String = "novelhi/content.json",
+        chaptersFixture: String = "novelhi/chapters.html",
+    ) = OfflineContentLoaderContext(mapOf(
         "https://novelhi.com/book/searchBookListWithShelfState?curr=1&limit=50&keyword=" to "novelhi/list.json",
         "https://novelhi.com/book/searchBookListWithShelfState?curr=2&limit=50&keyword=dragon%20%26%20magic"
             to "novelhi/list.json",
         "https://novelhi.com/novel/fantasy/test-novel" to "novelhi/detail.html",
-        "https://novelhi.com/novel/fantasy/test-novel/chapters" to "novelhi/chapters.html",
+        "https://novelhi.com/novel/fantasy/test-novel/chapters" to chaptersFixture,
         "https://novelhi.com/novel/fantasy/test-novel/1" to "novelhi/chapter.html",
         "https://novelhi.com/novel/fantasy/test-novel/1/content?token=fixture-token" to contentFixture,
     ))
@@ -59,6 +62,18 @@ class NovelHiTest {
         parser.getListPage(2, SortOrder.POPULARITY, ContentListFilter(query = "dragon & magic"))
         assertEquals(1, ctx.requests.size)
         assertTrue(ctx.requests.single().contains("curr=2&limit=50&keyword=dragon%20%26%20magic"))
+    }
+
+    @Test
+    fun `mobile chapter list is parsed`() = runBlocking {
+        val parser = NovelHi(context(chaptersFixture = "novelhi/chapters-mobile.html"))
+        val content = parser.getListPage(1, SortOrder.POPULARITY, ContentListFilter.EMPTY).single()
+        val chapters = requireNotNull(parser.getDetails(content).chapters)
+        assertEquals(listOf("Chapter 1", "Chapter 2"), chapters.map { it.title })
+        assertEquals(
+            listOf("/novel/fantasy/test-novel/1", "/novel/fantasy/test-novel/2"),
+            chapters.map { it.url },
+        )
     }
 
     @Test

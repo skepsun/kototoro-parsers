@@ -27,6 +27,7 @@ import java.util.LinkedHashSet
  * - [selectNames]: CSS selector for result names (format "indexed")
  * - [selectLinks]: CSS selector for result links (format "indexed")
  * - [preferShorterName]: pick shorter title when multiple candidates exist
+ * - [preferTitleAttribute]: use an anchor's `title` attribute as its name when present
  * - [searchUseOnlyFirstWord]: use only the first word of the search query
  * - [searchRemoveSpecial]: remove special characters from search query
  *
@@ -58,7 +59,8 @@ internal abstract class WebSelectorParser(
     source: ContentParserSource,
     context: ContentLoaderContext,
     pageSize: Int = 24,
-) : PagedContentParser(context, source, pageSize = pageSize) {
+    searchPageSize: Int = pageSize,
+) : PagedContentParser(context, source, pageSize = pageSize, searchPageSize = searchPageSize) {
 
     // ========================================================================
     // Configuration — override in each parser
@@ -89,6 +91,9 @@ internal abstract class WebSelectorParser(
 
     /** Prefer shorter title when multiple candidates exist. */
     protected open val preferShorterName: Boolean = false
+
+    /** Use the anchor's `title` attribute when non-blank (avoids overlays in card text). */
+    protected open val preferTitleAttribute: Boolean = false
 
     /** Channel format: "index-grouped" (tabs + lists) or "no-channel" (flat). */
     protected open val channelFormatId: String = "index-grouped"
@@ -287,11 +292,18 @@ internal abstract class WebSelectorParser(
 
     override suspend fun getListPage(page: Int, order: SortOrder, filter: ContentListFilter): List<Content> {
         val doc = webClient.httpGet(buildListUrl(page, order, filter), getRequestHeaders()).parseHtml()
-        val items = ArrayList<Content>(pageSize)
+        return parseListItems(doc, isBrowseMode = filter.query.isNullOrBlank(), limit = pageSize)
+    }
+
+    /**
+     * Parse list cards from an already loaded page. [limit] caps the returned items in order;
+     * subclasses can pass a larger limit to paginate a single-page category listing locally.
+     */
+    protected fun parseListItems(doc: Document, isBrowseMode: Boolean, limit: Int = pageSize): List<Content> {
+        val items = ArrayList<Content>(minOf(limit, pageSize))
         val seen = LinkedHashSet<String>()
 
         // Use filter-specific selectors when browsing (no keyword), fall back to search selectors
-        val isBrowseMode = filter.query.isNullOrBlank()
         val results = when (subjectFormatId) {
             "indexed" -> {
                 if (isBrowseMode && selectFilterNames.isNotBlank()) {
@@ -331,7 +343,7 @@ internal abstract class WebSelectorParser(
                     source = source,
                 )
             )
-            if (items.size >= pageSize) break
+            if (items.size >= limit) break
         }
 
         return items
@@ -343,7 +355,8 @@ internal abstract class WebSelectorParser(
         val elements = doc.select(selector)
         return elements.mapNotNull { el ->
             val a = if (el.tagName() == "a") el else el.selectFirst("a") ?: return@mapNotNull null
-            var name = a.text().trim()
+            var name = if (preferTitleAttribute) a.attr("title").trim() else ""
+            if (name.isBlank()) name = a.text().trim()
             val href = a.attr("href")
             if (href.isBlank()) return@mapNotNull null
 

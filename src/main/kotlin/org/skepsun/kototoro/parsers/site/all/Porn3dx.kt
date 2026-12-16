@@ -3,6 +3,7 @@ package org.skepsun.kototoro.parsers.site.all
 import okhttp3.Headers
 import org.json.JSONArray
 import org.json.JSONObject
+import org.jsoup.Jsoup
 import org.jsoup.parser.Parser
 import org.skepsun.kototoro.parsers.ContentLoaderContext
 import org.skepsun.kototoro.parsers.ContentSourceParser
@@ -14,7 +15,6 @@ import org.skepsun.kototoro.parsers.util.generateUid
 import org.skepsun.kototoro.parsers.util.toAbsoluteUrl
 import org.skepsun.kototoro.parsers.util.toAbsoluteUrlOrNull
 import org.skepsun.kototoro.parsers.util.urlEncoded
-import java.net.URLDecoder
 import java.util.EnumSet
 
 @ContentSourceParser("PORN3DX", "Porn3dx Videos", "en", type = ContentType.HENTAI_VIDEO)
@@ -30,14 +30,27 @@ internal abstract class Porn3dxBase(
 	source: ContentParserSource,
 	private val contentType: ContentType,
 	private val mediaType: String,
-) : PagedContentParser(context, source, pageSize = 38) {
+) : PagedContentParser(context, source, pageSize = 30) {
 
 	override val configKeyDomain = ConfigKey.Domain("porn3dx.com")
 
-	override val availableSortOrders: Set<SortOrder> = EnumSet.of(SortOrder.UPDATED, SortOrder.POPULARITY, SortOrder.RATING)
+	override val defaultSortOrder: SortOrder = SortOrder.POPULARITY
+
+	override val availableSortOrders: Set<SortOrder> = EnumSet.of(
+		SortOrder.UPDATED,
+		SortOrder.POPULARITY,
+		SortOrder.POPULARITY_WEEK,
+		SortOrder.POPULARITY_MONTH,
+	)
 
 	override val filterCapabilities: ContentListFilterCapabilities
-		get() = ContentListFilterCapabilities(isSearchSupported = true, isSearchWithFiltersSupported = true, isMultipleTagsSupported = false)
+		get() = ContentListFilterCapabilities(
+			isSearchSupported = true,
+			isSearchWithFiltersSupported = false,
+			isMultipleTagsSupported = false,
+		)
+
+	private val tagIds = mutableMapOf<String, String>()
 
 	override fun getRequestHeaders(): Headers = Headers.Builder()
 		.add("User-Agent", UserAgents.CHROME_DESKTOP)
@@ -82,21 +95,20 @@ internal abstract class Porn3dxBase(
 	)
 
 	override suspend fun getListPage(page: Int, order: SortOrder, filter: ContentListFilter): List<Content> {
-		val html = webClient.httpGet(buildListUrl(page, order, filter), getRequestHeaders()).body.string()
-		return parseCards(html)
+		val json = webClient.httpGet(buildListUrl(page, order, filter), getRequestHeaders()).body.string()
+		return parseList(json, filter)
 	}
 
 	override suspend fun getDetails(manga: Content): Content {
 		val html = webClient.httpGet(manga.publicUrl, getRequestHeaders()).body.string()
-		val title = html.extractJsonValue("name")?.html() ?: manga.title
-		val description = html.extractJsonValue("description")?.html()?.takeIf { it.isNotBlank() }
+		val description = html.replace("\\\"", "\"").extractJsonValue("description")?.html()?.takeIf { it.isNotBlank() }
 		val cover = html.extractJsonValue("thumbnail_url_complete")?.html()?.toAbsoluteUrlOrNull(domain)
-			?: Regex("property=\"og:image\" content=\"([^\"]+)\"").find(html)?.groupValues?.get(1)
+			?: Jsoup.parse(html).selectFirst("meta[property=og:image]")?.attr("content")?.toAbsoluteUrlOrNull(domain)
 			?: manga.coverUrl
 		val tags = Regex("&quot;slug&quot;:&quot;([^&]+)&quot;,&quot;tag_category_id&quot;:[^,]+,&quot;name&quot;:&quot;([^&]+)&quot;")
 			.findAll(html).mapTo(LinkedHashSet()) { ContentTag(it.groupValues[2].html(), it.groupValues[1].html(), source) }
 		return manga.copy(
-			title = title,
+			title = manga.title,
 			description = description,
 			coverUrl = cover,
 			largeCoverUrl = cover,
@@ -120,10 +132,16 @@ internal abstract class Porn3dxBase(
 		val html = webClient.httpGet(chapter.url.toAbsoluteUrl(domain), getRequestHeaders()).body.string()
 		val urls = LinkedHashSet<String>()
 		if (mediaType == "video") {
+			// 2026-12 起播放地址移到 og:video（m.porn3dx.com/.../master.m3u8），
+			// 旧模板仍可能内嵌 Livewire 的 bunny_guid。
+			Jsoup.parse(html).select("meta[property=og:video]").map { it.attr("content") }
+				.filter { it.isNotBlank() }
+				.forEach(urls::add)
 			extractBunnyGuids(html).forEach { guid ->
 				urls.add("https://vz-c0fe498e-5ab.b-cdn.net/$guid/playlist.m3u8")
 			}
 		} else {
+			extractImageUrls(html, chapter.url).forEach(urls::add)
 			Regex("&quot;url_complete&quot;:&quot;([^&]*)&quot;").findAll(html).forEach {
 				it.groupValues[1].html().takeIf { url -> url.startsWith("http") }?.let(urls::add)
 			}
@@ -137,93 +155,101 @@ internal abstract class Porn3dxBase(
 			.mapTo(LinkedHashSet()) { it.groupValues[1].html() }
 	}
 
-	private fun buildListUrl(page: Int, order: SortOrder, filter: ContentListFilter): String {
-		val aiFilter = filter.tags.firstOrNull { it.key.startsWith("ai:") }?.key?.substringAfter(':') ?: "all"
-		val tag = filter.tags.firstOrNull { !it.key.startsWith("ai:") }
-		val sortBy = when (order) {
-			SortOrder.POPULARITY -> "popularity"
-			SortOrder.RATING -> "likes"
-			else -> "date"
+	private fun extractImageUrls(html: String, pageUrl: String): List<String> {
+		val postId = Regex("/post/(\\d+)/").find(pageUrl)?.groupValues?.get(1) ?: return emptyList()
+		val unescaped = html.replace("\\\"", "\"")
+		val postStart = unescaped.indexOf("\"id\":$postId").takeIf { it >= 0 } ?: return emptyList()
+		val mediaKey = "\"media\":"
+		val mediaStart = unescaped.indexOf(mediaKey, postStart).takeIf { it >= 0 } ?: return emptyList()
+		val mediaEnd = unescaped.indexOf(",\"mediaCount\":", mediaStart).takeIf { it >= 0 } ?: return emptyList()
+		val media = runCatching {
+			JSONArray(unescaped.substring(mediaStart + mediaKey.length, mediaEnd))
+		}.getOrNull() ?: return emptyList()
+		return buildList {
+			for (index in 0 until media.length()) {
+				val item = media.optJSONObject(index) ?: continue
+				if (item.optString("type") != "image") continue
+				item.optString("url").takeIf { it.isNotBlank() }?.let(::add)
+			}
 		}
+	}
+
+	private suspend fun buildListUrl(page: Int, order: SortOrder, filter: ContentListFilter): String {
 		val query = filter.query?.trim().orEmpty()
-		// 站点的搜索是独立路由 /search?q=；首页的 searchQuery 参数会被忽略，
-		// 导致任意关键字都返回首页画廊（固定内容）。
+		val sort = when (order) {
+			SortOrder.UPDATED -> "latest"
+			SortOrder.POPULARITY_WEEK -> "week"
+			SortOrder.POPULARITY_MONTH -> "month"
+			else -> "trending"
+		}
+		val apiType = if (mediaType == "image") "gallery" else "video"
+		// 2026-12 起站点改为 Next.js：页面路由的 page 参数不会翻页，需调用站点自己的 JSON API。
 		if (query.isNotEmpty()) {
-			return "https://$domain/search?q=${query.urlEncoded()}&page=$page"
+			return "https://$domain/api/search/posts?q=${query.urlEncoded()}&type=$apiType&sort=$sort&page=$page"
 		}
-		val path = tag?.let { "/tag/${it.key}" }.orEmpty()
-		return "https://$domain$path?sort_by=$sortBy&popularity_type=popular_all&order_by=desc&media_type=$mediaType&ai_filter=$aiFilter&search_type=all&page=$page"
-	}
-
-	private fun parseCards(html: String): List<Content> {
-		val byLivewire = parseLivewireCards(html)
-		if (byLivewire.isNotEmpty()) return byLivewire
-		return parseHtmlCards(html)
-	}
-
-	private fun parseLivewireCards(html: String): List<Content> {
-		return INITIAL_DATA_ATTR_REGEX.findAll(html).mapNotNull { match ->
-			val attr = match.groupValues[1].html()
-			runCatching { JSONObject(attr) }.getOrNull()
-		}.firstNotNullOfOrNull { data ->
-			val fingerprint = data.optJSONObject("fingerprint")
-			if (fingerprint?.optString("name") != "homepage-gallery") return@firstNotNullOfOrNull null
-			val items = data.optJSONObject("serverMemo")
-				?.optJSONObject("data")
-				?.optJSONArray("images")
-				?: return@firstNotNullOfOrNull null
-			items.toContents()
-		}.orEmpty()
-	}
-
-	private fun JSONArray.toContents(): List<Content> {
-		val contents = ArrayList<Content>(length())
-		for (index in 0 until length()) {
-			val item = optJSONObject(index) ?: continue
-			val id = item.optLong("id").takeIf { it > 0 } ?: continue
-			val slug = item.optString("slug").takeIf { it.isNotBlank() } ?: continue
-			val title = item.optString("post_title").html().takeIf { it.isNotBlank() } ?: continue
-			val publicUrl = "https://$domain/post/$id/$slug"
-			val cover = item.optString("src").html().cleanCoverUrl()
-			val tags = linkedSetOf<ContentTag>()
-			if (item.optBoolean("is_ai")) tags.add(ContentTag("AI Generated", "ai-generated", source))
-			if (item.optBoolean("is_video")) tags.add(ContentTag("Video", "video", source)) else tags.add(ContentTag("Image", "image", source))
-			contents += Content(
-				id = generateUid(publicUrl),
-				title = title,
-				altTitles = emptySet(),
-				url = "/post/$id/$slug",
-				publicUrl = publicUrl,
-				rating = RATING_UNKNOWN,
-				contentRating = ContentRating.ADULT,
-				coverUrl = cover,
-				tags = tags,
-				state = null,
-				authors = item.optString("username").takeIf { it.isNotBlank() }?.let(::setOf) ?: emptySet(),
-				source = source,
-			)
-		}
-		return contents.distinctBy { it.id }
-	}
-
-	private fun parseHtmlCards(html: String): List<Content> {
-		val doc = org.jsoup.Jsoup.parse(Parser.unescapeEntities(html, true))
-		return doc.select("a[href*=/post/]").mapNotNull { a ->
-			val href = a.attr("href").toAbsoluteUrl(domain)
-			val title = a.attr("title").ifBlank { a.text() }.trim().takeIf { it.isNotBlank() } ?: return@mapNotNull null
-			val cover = a.selectFirst("img")?.attr("src")?.toAbsoluteUrlOrNull(domain)
-			Content(generateUid(href), title, emptySet(), href.removePrefix("https://$domain"), href, RATING_UNKNOWN, ContentRating.ADULT, cover, emptySet(), null, emptySet(), source = source)
-		}.distinctBy { it.id }
-	}
-
-	private fun String.cleanCoverUrl(): String? {
-		if (isBlank()) return null
-		val src = if (startsWith("https://$domain/normal/")) {
-			substringAfter("src=", this).substringBefore('&').let { URLDecoder.decode(it, Charsets.UTF_8.name()) }
+		val tag = filter.tags.firstOrNull { !it.key.startsWith("ai:") }
+		return if (tag != null) {
+			"https://$domain/api/explore?tagId=${resolveTagId(tag.key)}&type=$apiType&sort=$sort&page=$page"
 		} else {
-			this
+			"https://$domain/api/explore?type=$apiType&sort=$sort&page=$page"
 		}
-		return src.toAbsoluteUrlOrNull(domain)
+	}
+
+	private suspend fun resolveTagId(slug: String): String {
+		tagIds[slug]?.let { return it }
+		val html = webClient.httpGet("https://$domain/tag/${slug.urlEncoded()}", getRequestHeaders()).body.string()
+		val tagId = Regex("\"tagId\"\\s*:\\s*\"?(\\d+)\"?")
+			.find(html.replace("\\\"", "\""))
+			?.groupValues
+			?.get(1)
+			?: error("Porn3dx: tag id not found for $slug")
+		tagIds[slug] = tagId
+		return tagId
+	}
+
+	private fun parseList(json: String, filter: ContentListFilter): List<Content> {
+		val root = runCatching { JSONObject(json) }
+			.getOrElse { throw IllegalStateException("Porn3dx: invalid list response", it) }
+		val items = root.optJSONArray("items") ?: return emptyList()
+		val aiFilter = filter.tags.firstOrNull { it.key.startsWith("ai:") }?.key?.substringAfter(':')
+		return buildList {
+			for (index in 0 until items.length()) {
+				val item = items.optJSONObject(index) ?: continue
+				val isAi = item.optBoolean("isAi")
+				if (aiFilter == "ai_only" && !isAi) continue
+				if (aiFilter == "hide_ai" && isAi) continue
+				val id = item.optLong("id").takeIf { it > 0 } ?: continue
+				val slug = item.optString("slug").takeIf { it.isNotBlank() } ?: continue
+				val title = item.optString("title").html().takeIf { it.isNotBlank() } ?: continue
+				val publicUrl = "https://$domain/post/$id/$slug"
+				val type = item.optString("type")
+				val tags = linkedSetOf<ContentTag>()
+				if (isAi) tags.add(ContentTag("AI Generated", "ai-generated", source))
+				if (type == "video") {
+					tags.add(ContentTag("Video", "video", source))
+				} else {
+					tags.add(ContentTag("Image", "image", source))
+				}
+				val author = item.optString("author").takeIf { it.isNotBlank() }
+					?: item.optJSONObject("author")?.optString("displayUsername")?.takeIf { it.isNotBlank() }
+				add(
+					Content(
+						id = generateUid(publicUrl),
+						title = title,
+						altTitles = emptySet(),
+						url = "/post/$id/$slug",
+						publicUrl = publicUrl,
+						rating = RATING_UNKNOWN,
+						contentRating = ContentRating.ADULT,
+						coverUrl = item.optString("thumbnail").html().toAbsoluteUrlOrNull(domain),
+						tags = tags,
+						state = null,
+						authors = author?.let(::setOf) ?: emptySet(),
+						source = source,
+					),
+				)
+			}
+		}.distinctBy { it.id }
 	}
 
 	private fun String.html(): String = Parser.unescapeEntities(replace("\\/", "/"), true)
@@ -231,9 +257,5 @@ internal abstract class Porn3dxBase(
 	private fun String.extractJsonValue(name: String): String? {
 		return Regex("&quot;$name&quot;:&quot;([^&]*)&quot;").find(this)?.groupValues?.get(1)
 			?: Regex("\"$name\"\\s*:\\s*\"([^\"]*)\"").find(this)?.groupValues?.get(1)
-	}
-
-	private companion object {
-		private val INITIAL_DATA_ATTR_REGEX = Regex("""wire:initial-data="([^"]+)"""")
 	}
 }

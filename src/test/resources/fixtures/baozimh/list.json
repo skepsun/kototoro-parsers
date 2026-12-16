@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "comic_id": "jianzunguilai-bigalico",
+      "name": "剑尊归来",
+      "author": "Bigalico",
+      "topic_img": "jianzunguilai-bigalico.jpg",
+      "language": "tw"
+    },
+    {
+      "comic_id": "test-comic",
+      "name": "测试漫画",
+      "author": "",
+      "topic_img": "default_cover.png",
+      "language": "tw"
+    }
+  ]
+}

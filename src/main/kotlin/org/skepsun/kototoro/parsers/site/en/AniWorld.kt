@@ -1,6 +1,7 @@
 package org.skepsun.kototoro.parsers.site.en
 
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import org.skepsun.kototoro.parsers.ContentLoaderContext
 import org.skepsun.kototoro.parsers.ContentSourceParser
 import org.skepsun.kototoro.parsers.config.ConfigKey
@@ -32,7 +33,7 @@ internal class AniWorld(context: ContentLoaderContext) :
     override val configKeyDomain = ConfigKey.Domain("aniworld.to")
 
     override val availableSortOrders: Set<SortOrder> = EnumSet.of(
-        SortOrder.UPDATED, SortOrder.POPULARITY, SortOrder.NEWEST, SortOrder.ALPHABETICAL,
+        SortOrder.UPDATED, SortOrder.POPULARITY, SortOrder.ALPHABETICAL,
     )
 
     override val filterCapabilities: ContentListFilterCapabilities
@@ -60,10 +61,18 @@ internal class AniWorld(context: ContentLoaderContext) :
     }
 
     override suspend fun getListPage(page: Int, order: SortOrder, filter: ContentListFilter): List<Content> {
+        val query = filter.query
+        val serverPaged = query.isNullOrBlank() && !filter.tags.firstOrNull()?.key.isNullOrBlank()
         val url = buildListUrl(page, order, filter)
         val response = webClient.httpGet(url, getRequestHeaders())
         val doc = response.parseHtml()
-        return parseList(doc)
+        if (!query.isNullOrBlank()) {
+            // 搜索结果页同时包含「Animes」「Episoden」等区块，只取动画区块，避免把剧集标题混进作品列表。
+            val shows = doc.selectFirst("section[aria-labelledby=search-block-shows]") ?: return emptyList()
+            return parseList(shows)
+        }
+        val all = parseList(doc)
+        return if (serverPaged) all else all.drop((page - 1).coerceAtLeast(0) * pageSize).take(pageSize)
     }
 
     override suspend fun getDetails(manga: Content): Content {
@@ -76,7 +85,7 @@ internal class AniWorld(context: ContentLoaderContext) :
         val episodeUrls = LinkedHashSet<String>()
         val episodeLinks = doc.select("a[href*=/episode-]").filter { el ->
             val href = el.attr("href")
-            href.contains("/staffel-") && href.contains("/episode-") && href.count { it == '/' } >= 5
+            href.contains("/staffel-") && href.contains("/episode-")
         }.filter { episodeUrls.add(it.attr("abs:href").takeIf { u -> u.isNotBlank() } ?: it.attr("href").toAbsoluteUrl(domain)) }
         val chapters = if (episodeLinks.isNotEmpty()) {
             episodeLinks.mapIndexed { index, el ->
@@ -120,25 +129,32 @@ internal class AniWorld(context: ContentLoaderContext) :
 
         val pages = mutableListOf<ContentPage>()
 
-        val serverLinks = doc.select("[data-link-target]")
-        serverLinks.forEach { li ->
-            val redirectPath = li.attr("data-link-target")
+        // 2026-12 起服务器入口从 data-link-target 改为 data-play-url，并附带 provider/语言标签。
+        val serverLinks = doc.select("[data-play-url], [data-link-target]")
+        serverLinks.forEachIndexed { index, li ->
+            val redirectPath = li.attr("data-play-url").ifBlank { li.attr("data-link-target") }
             val langKey = li.attr("data-lang-key")
-            val langName = when (langKey) {
-                "1" -> "GerSub"
-                "2" -> "EngSub"
-                "3" -> "Dub"
-                else -> "Source"
+            val langName = li.attr("data-language-label").ifBlank {
+                when (langKey) {
+                    "1" -> "GerSub"
+                    "2" -> "EngSub"
+                    "3" -> "Dub"
+                    else -> "Source"
+                }
+            }.let { label ->
+                val provider = li.attr("data-provider-name").trim()
+                if (provider.isBlank()) label else "$provider · $label"
             }
             if (redirectPath.isNotBlank()) {
                 val redirectUrl = redirectPath.toAbsoluteUrl(domain)
                 try {
-                    val redirectDoc = webClient.httpGet(redirectUrl, getRequestHeaders()).parseHtml()
+                    val redirectResponse = webClient.httpGet(redirectUrl, getRequestHeaders())
+                    val redirectDoc = redirectResponse.parseHtml()
                     val sources = extractVideoSources(redirectDoc)
                     if (sources.isNotEmpty()) {
                         sources.forEach { src ->
                             pages.add(ContentPage(
-                                id = generateUid("${chapter.id}|$langKey|${src.hashCode()}"),
+                                id = generateUid("${chapter.id}|$index|${src.hashCode()}"),
                                 url = src,
                                 preview = langName,
                                 source = source,
@@ -146,15 +162,15 @@ internal class AniWorld(context: ContentLoaderContext) :
                         }
                     } else {
                         pages.add(ContentPage(
-                            id = generateUid("${chapter.id}|$langKey"),
-                            url = redirectUrl,
+                            id = generateUid("${chapter.id}|$index"),
+                            url = redirectResponse.request.url.toString(),
                             preview = langName,
                             source = source,
                         ))
                     }
                 } catch (_: Exception) {
                     pages.add(ContentPage(
-                        id = generateUid("${chapter.id}|$langKey"),
+                        id = generateUid("${chapter.id}|$index"),
                         url = redirectUrl,
                         preview = langName,
                         source = source,
@@ -166,9 +182,9 @@ internal class AniWorld(context: ContentLoaderContext) :
         if (pages.isNotEmpty()) return pages
 
         val iframeSrc = doc.selectFirst("iframe[src]")?.attr("src")
-        if (iframeSrc != null && iframeSrc.startsWith("http")) {
+        if (!iframeSrc.isNullOrBlank()) {
             return listOf(ContentPage(
-                id = generateUid(chapter.id), url = iframeSrc,
+                id = generateUid(chapter.id), url = iframeSrc.toAbsoluteUrl(domain),
                 preview = null, source = source,
             ))
         }
@@ -194,7 +210,8 @@ internal class AniWorld(context: ContentLoaderContext) :
         }
 
         val html = doc.outerHtml()
-        Regex("https?://[^\"'\\s>]+\\.(?:m3u8|mp4)", RegexOption.IGNORE_CASE).findAll(html).forEach { m ->
+        Regex("""https?://[^"'\\\s<>]+?\.(?:m3u8|mp4)(?:\?[^"'\\\s<>]*)?""", RegexOption.IGNORE_CASE)
+            .findAll(html).forEach { m ->
             sources.add(m.value)
         }
 
@@ -208,20 +225,30 @@ internal class AniWorld(context: ContentLoaderContext) :
     private fun buildListUrl(page: Int, order: SortOrder, filter: ContentListFilter): String {
         return if (!filter.query.isNullOrBlank()) {
             val q = filter.query.urlEncoded()
-            "https://$domain/search?q=$q&page=$page"
+            "https://$domain/suche?term=$q"
         } else {
             val tag = filter.tags.firstOrNull()?.key ?: ""
-            val base = if (tag.isNotEmpty()) "https://$domain/genre/$tag" else "https://$domain/"
-            "$base?page=$page"
+            if (tag.isNotEmpty()) {
+                "https://$domain/genre/$tag?page=$page"
+            } else {
+                val path = when (order) {
+                    SortOrder.POPULARITY -> "beliebte-animes"
+                    SortOrder.ALPHABETICAL -> "animes"
+                    else -> "neue-episoden"
+                }
+                "https://$domain/$path"
+            }
         }
     }
 
-    private fun parseList(doc: Document): List<Content> {
+    private fun parseList(root: Element): List<Content> {
         val items = ArrayList<Content>()
         val seen = LinkedHashSet<String>()
-        for (link in doc.select("a[href*=/anime/stream/]")) {
+        for (link in root.select("a[href^=/anime/]")) {
             val href = link.attr("href").takeIf { it.isNotBlank() } ?: continue
-            val absoluteUrl = href.toAbsoluteUrl(domain).substringBefore("?")
+            val slug = href.removePrefix("/anime/").substringBefore('/').substringBefore('?').substringBefore('#')
+            if (slug.isBlank() || slug == "stream") continue
+            val absoluteUrl = "https://$domain/anime/$slug"
             if (!seen.add(absoluteUrl)) continue
             val title = link.selectFirst("img[alt]")?.attr("alt")?.trim()
                 ?: link.selectFirst("h3, h2, .title, .name")?.text()?.trim()

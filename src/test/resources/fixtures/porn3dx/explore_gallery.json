@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "id": 7,
+      "slug": "sample",
+      "title": "Sample Gallery",
+      "type": "gallery",
+      "isAi": false,
+      "thumbnail": "https://m.porn3dx.com/media/gallery/thumb.jpg",
+      "preview": null,
+      "mediaCount": 2,
+      "viewCount": 10,
+      "likeCount": 1,
+      "publishedAt": "2026-12-16T00:00:00.000Z"
+    },
+    {
+      "id": 8,
+      "slug": "ai-sample",
+      "title": "AI Gallery",
+      "type": "gallery",
+      "isAi": true,
+      "thumbnail": "https://m.porn3dx.com/media/ai/thumb.jpg",
+      "preview": null,
+      "mediaCount": 1,
+      "viewCount": 1,
+      "likeCount": 0,
+      "publishedAt": "2026-12-16T00:00:00.000Z"
+    }
+  ],
+  "hasMore": true
+}
