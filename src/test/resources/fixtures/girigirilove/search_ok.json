@@ -1,0 +1,62 @@
+{
+  "code": 1,
+  "msg": "获取成功",
+  "info": {
+    "offset": 0,
+    "limit": 3,
+    "total": 9,
+    "rows": [
+      {
+        "vod_id": 27170,
+        "vod_pic": "https://jpg.girigirilove.com/upload/vod/20260928-1/a71d4f88f85ef35eeb8a764f6771c244.webp",
+        "vod_name": "黑暗机器",
+        "vod_actor": "小野贤章 / 泽城美雪 / 内山昂辉 / 杉山里穗 / 会泽纱弥 / 中村悠一 / 兴津和幸 / 铃木崚汰 / 中村源太 / 堀金苍平 / 向坂淳 / 绵贯龙之介 / 铃木实里 / 安田陆矢 / 东山奈央 / 大渊野野花 / 中岛怜",
+        "vod_hits": 1440,
+        "vod_hits_day": 10,
+        "vod_hits_week": 51,
+        "vod_hits_month": 369,
+        "vod_time": 1797402271,
+        "vod_remarks": "更新至10集 / 23點30分",
+        "vod_score": "4.0",
+        "vod_area": "十月",
+        "vod_year": "2026",
+        "vod_blurb": "在全球擁有壓倒性人氣的電競遊戲「DARK MACHINE」，不僅讓人們為之瘋狂，更改變了日本的經濟體系。\r\n\r\n黃金谷（暫譯）——日本唯一被指定為「DARK MACHINE」經濟特區的城市。\r\n君臨其頂點的，是襲名「DARK MACHINE」最強玩家稱號『千鬼』的第七代『千鬼』——阿基馬（暫譯）。\r\n阿基馬也藉由「DARK MACHINE」成為實質支配黃金谷的存在。\r\n\r\n主角凱里（暫譯）將已故祖父留下的遺言「尋找千鬼」銘記在心，來到黃金谷後，偶然遇見了被阿基馬麾下的「阿流墮美瑠（暫譯）」追趕的少女「露德",
+        "follow_status": ""
+      },
+      {
+        "vod_id": 27233,
+        "vod_pic": "https://jpg.girigirilove.com/upload/vod/20261008-1/a02afa6eec2e60e98cbb8598b67a5981.webp",
+        "vod_name": "黑暗召唤师在地下恋爱中",
+        "vod_actor": "高野零 / 西山ユウキ / 西村あかね / 矢鹿まや / ほうでん亭センマイ",
+        "vod_hits": 59709,
+        "vod_hits_day": 289,
+        "vod_hits_week": 2457,
+        "vod_hits_month": 7267,
+        "vod_time": 1797230215,
+        "vod_remarks": "更新至11集 / 23點30分",
+        "vod_score": "9.1",
+        "vod_area": "十月",
+        "vod_year": "2026",
+        "vod_blurb": "　一丝不苟、死板较真的神官罗尼的冒险小队里，新加入了一位能够驱使恶魔、容貌绝美的暗黑召唤师。　　圣洁与邪恶、人类与亚人。　　旁人都以为二人水火不容、视同仇敌，谁知入队第一天清晨两人就缠绵相拥……！？　",
+        "follow_status": ""
+      },
+      {
+        "vod_id": 26470,
+        "vod_pic": "https://jpg.girigirilove.com/upload/vod/20250325-1/6a143fe45a8611fd4182618ba5f0166d.webp",
+        "vod_name": "爱有点沉重的暗黑精灵从异世界紧追不放",
+        "vod_actor": "高桥未奈美 / 河村梨惠 / 丸山京夏 / 真野步 / 高桥雏子",
+        "vod_hits": 75299,
+        "vod_hits_day": 4,
+        "vod_hits_week": 8,
+        "vod_hits_month": 68,
+        "vod_time": 1750613722,
+        "vod_remarks": "已完结",
+        "vod_score": "7.8",
+        "vod_area": "四月",
+        "vod_year": "2025",
+        "vod_blurb": "与有点沉重的黑暗精灵异国风美女交织出一段甜蜜而沉重的逆异世界同居恋爱喜剧！\r\n　　转生至异世界，获得神力成为勇者的高中生春原日向，和以黑暗精灵玛莉亚贝尔为首的可靠伙伴们，一起成功讨伐魔王！在之后因为实现了神明的愿望，而顺利回归到原本的世界。在这之后过了1个月，只希望能与心爱的日向共结连理的玛莉亚贝尔从异世界前来现世！因为有一～～点点沉重的爱情和一小匙左右的嫉妒心，所以有事没事就会（在许多不同层面上）袭击日向的贝尔，在无可奈何之下展开的同居生活，可说是非常刺激又十分破天荒？",
+        "follow_status": ""
+      }
+    ]
+  }
+}

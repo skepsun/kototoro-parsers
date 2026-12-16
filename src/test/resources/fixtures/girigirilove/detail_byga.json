@@ -1,0 +1,15 @@
+{
+  "code": 1,
+  "msg": "获取成功",
+  "info": {
+    "vod_id": 5109,
+    "type_id": 2,
+    "vod_name": "罗比哈奇",
+    "vod_sub": "RobiHachi",
+    "vod_class": "喜剧,科幻",
+    "vod_pic": "upload/vod/20220310-1/robihachi.webp",
+    "vod_isend": 1,
+    "vod_play_from": "fsm3u8$$$BYGA$$$chs",
+    "vod_play_url": "第01集$https://s3.fsvod1.com/20220310/TGWYTby2/index.m3u8$$$第01集$BYGA-039a7d123456#第02集$BYGA-039a7d654321$$$第01集$https://ana.girigirilove.com/2022/robihachi/01.mp4"
+  }
+}
