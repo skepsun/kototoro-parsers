@@ -1,0 +1,24 @@
+{
+  "video_plays": [
+    {
+      "play_data": "https://bfikuncdn.com/20260116/EljEwHZ5/index.m3u8",
+      "src_site": "ikzy"
+    },
+    {
+      "play_data": "https://play.modujx11.com/20260116/2R62cHGZ/index.m3u8",
+      "src_site": "mdzy"
+    },
+    {
+      "play_data": "https://v.baofeng9.com/video/zangsongdefuliliandierji/3f96dc3b5e08/index.m3u8",
+      "src_site": "bfzy"
+    },
+    {
+      "play_data": "https://v.cdnlz22.com/20260116/33529_b609923a/index.m3u8",
+      "src_site": "lzzy"
+    },
+    {
+      "play_data": "https://ukzy.ukubf3.com/20260117/lhI4RSn4/index.m3u8",
+      "src_site": "ukzy"
+    }
+  ]
+}
