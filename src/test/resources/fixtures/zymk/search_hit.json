@@ -1,0 +1,37 @@
+{
+  "data": {
+    "type": {},
+    "key": "凤逆天下",
+    "sort": "click",
+    "page": {
+      "total_num": 3,
+      "page_size": 30,
+      "total_page": 1,
+      "current_page": 1,
+      "comic_list": [
+        {
+          "comic_id": 101,
+          "comic_name": "凤逆天下",
+          "last_chapter": {
+            "id": "434914",
+            "name": "592话 亲手斩断8"
+          },
+          "score": 97.43,
+          "comic_feature": "她穿越而来，回眸一笑，天下风云乱！"
+        },
+        {
+          "comic_id": 5322,
+          "comic_name": "战神狂妃：凤倾天下",
+          "last_chapter": {
+            "id": "404239",
+            "name": "最终话 "
+          },
+          "score": 94.23,
+          "comic_feature": "特种鬼才一朝穿越竟成丞相府大小姐"
+        }
+      ]
+    }
+  },
+  "status": 0,
+  "msg": "ok"
+}

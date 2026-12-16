@@ -1,0 +1,27 @@
+{
+  "data": {
+    "type": {},
+    "key": "",
+    "sort": "click",
+    "page": {
+      "total_num": 3854,
+      "page_size": 30,
+      "total_page": 193,
+      "current_page": 194,
+      "comic_list": [
+        {
+          "comic_id": 101,
+          "comic_name": "凤逆天下",
+          "last_chapter": {
+            "id": "434914",
+            "name": "592话 亲手斩断8"
+          },
+          "score": 97.43,
+          "comic_feature": "她穿越而来，回眸一笑，天下风云乱！"
+        }
+      ]
+    }
+  },
+  "status": 0,
+  "msg": "ok"
+}

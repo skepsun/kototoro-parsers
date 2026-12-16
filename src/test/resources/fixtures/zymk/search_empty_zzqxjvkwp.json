@@ -1,0 +1,16 @@
+{
+  "data": {
+    "type": {},
+    "key": "zzqxjvkwp",
+    "sort": "click",
+    "page": {
+      "total_num": 0,
+      "page_size": 30,
+      "total_page": 0,
+      "current_page": 1,
+      "comic_list": []
+    }
+  },
+  "status": 0,
+  "msg": "ok"
+}

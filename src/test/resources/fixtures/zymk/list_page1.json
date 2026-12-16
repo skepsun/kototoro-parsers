@@ -1,0 +1,47 @@
+{
+  "data": {
+    "type": {},
+    "key": "",
+    "sort": "click",
+    "page": {
+      "total_num": 3854,
+      "page_size": 30,
+      "total_page": 193,
+      "current_page": 1,
+      "comic_list": [
+        {
+          "comic_id": 101,
+          "comic_name": "凤逆天下",
+          "last_chapter": {
+            "id": "434914",
+            "name": "592话 亲手斩断8"
+          },
+          "score": 97.43,
+          "comic_feature": "她穿越而来，回眸一笑，天下风云乱！"
+        },
+        {
+          "comic_id": 145,
+          "comic_name": "风起苍岚",
+          "last_chapter": {
+            "id": "469647",
+            "name": "2季361话 得到传承3"
+          },
+          "score": 97.38,
+          "comic_feature": "试问苍岚之巅，将由谁来问鼎？"
+        },
+        {
+          "comic_id": 100,
+          "comic_name": "穿越西元3000后",
+          "last_chapter": {
+            "id": "375405",
+            "name": "番外3 上将傲娇了"
+          },
+          "score": 96.36,
+          "comic_feature": "现代与未来的羁绊，穿越时空的缱绻爱恋"
+        }
+      ]
+    }
+  },
+  "status": 0,
+  "msg": "ok"
+}
