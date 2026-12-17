@@ -1,0 +1,30 @@
+[
+  {
+    "g_url": "https://www.pornpics.com/galleries/sample-hit-gallery-3001/",
+    "desc": "Sample Hit Gallery",
+    "t_url_460": "https://cdni.pornpics.com/460/1/2/3001/3001_001.jpg",
+    "t_url": "https://cdni.pornpics.com/300/1/2/3001/3001_001.jpg",
+    "gid": "3001"
+  },
+  {
+    "g_url": "https://www.pornpics.com/galleries/second-hit-gallery-3002/",
+    "desc": "Second Hit Gallery",
+    "t_url_460": "https://cdni.pornpics.com/460/1/2/3002/3002_001.jpg",
+    "gid": "3002"
+  },
+  {
+    "g_url": "https://www.pornpics.com/tags/sample-tag/",
+    "desc": "Recommendation Card",
+    "t_url_460": "https://cdni.pornpics.com/460/recommendation.jpg",
+    "gid": "0"
+  },
+  {
+    "desc": "Missing Gallery Url",
+    "t_url_460": "https://cdni.pornpics.com/460/missing.jpg",
+    "gid": "9999"
+  },
+  {
+    "outLink": "https://example.test/",
+    "mid": 123
+  }
+]
