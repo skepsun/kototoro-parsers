@@ -664,7 +664,10 @@ class StripchatTest {
 
         val page = parser.getPages(chapter).single()
 
-        assertEquals("https://edge-hls.doppiocdn.media/hls/1001/master/1001_240p.m3u8", page.url)
+        assertEquals(
+            "https://edge-hls.doppiocdn.media/hls/1001/master/1001_auto.m3u8?pkey=B0p93vi8Uj6AYyZb",
+            page.url,
+        )
         assertEquals(parser.generateUid(page.url), page.id)
         assertEquals("https://img.stripchat.test/1001-small.jpg", page.preview)
         assertEquals(
@@ -748,7 +751,7 @@ class StripchatTest {
         val initial = parser.getPages(chapter).single()
 
         assertEquals(
-            "https://edge-hls.doppiocdn.media/hls/1001/master/1001_240p.m3u8?token=stale",
+            "https://edge-hls.doppiocdn.media/hls/1001/master/1001_240p.m3u8?token=stale&pkey=B0p93vi8Uj6AYyZb",
             initial.url,
         )
         now += 59_999L
@@ -758,7 +761,10 @@ class StripchatTest {
         now += 2L
         val refreshed = parser.getPages(chapter).single()
 
-        assertEquals("https://edge-hls.doppiocdn.media/hls/1001/master/1001_240p.m3u8", refreshed.url)
+        assertEquals(
+            "https://edge-hls.doppiocdn.media/hls/1001/master/1001_auto.m3u8?pkey=B0p93vi8Uj6AYyZb",
+            refreshed.url,
+        )
         assertEquals(listOf(LIST_PAGE1, PROFILE_LUNA), context.requests)
     }
 
@@ -809,7 +815,10 @@ class StripchatTest {
         assertEquals("Live", chapter.title)
         assertEquals(parser.generateUid("LunaSweet/live"), chapter.id)
         val page = parser.getPages(chapter).single()
-        assertEquals("https://edge-hls.doppiocdn.media/hls/1001/master/1001_240p.m3u8", page.url)
+        assertEquals(
+            "https://edge-hls.doppiocdn.media/hls/1001/master/1001_auto.m3u8?pkey=B0p93vi8Uj6AYyZb",
+            page.url,
+        )
         assertEquals(listOf(PROFILE_LUNA), context.requests)
     }
 
@@ -881,7 +890,10 @@ class StripchatTest {
 
         val page = parser.getPages(chapter).single()
 
-        assertEquals("https://edge-hls.doppiocdn.media/hls/1001/master/1001_240p.m3u8", page.url)
+        assertEquals(
+            "https://edge-hls.doppiocdn.media/hls/1001/master/1001_auto.m3u8?pkey=B0p93vi8Uj6AYyZb",
+            page.url,
+        )
         assertEquals(parser.generateUid(page.url), page.id)
         assertEquals("https://img.stripchat.test/1001-small.jpg", page.preview)
         assertEquals(parser.source, page.source)
@@ -907,7 +919,10 @@ class StripchatTest {
 
         val page = parser.getPages(chapter(parser, "/TopicFind")).single()
 
-        assertEquals("https://edge-hls.doppiocdn.media/hls/2005/master/2005_240p.m3u8", page.url)
+        assertEquals(
+            "https://edge-hls.doppiocdn.media/hls/2005/master/2005_auto.m3u8?pkey=B0p93vi8Uj6AYyZb",
+            page.url,
+        )
         assertEquals("https://img.stripchat.test/2005-small.jpg", page.preview)
         assertEquals(listOf(SEARCH_LUNA, PROFILE_TOPIC_FIND), context.requests)
     }
@@ -922,7 +937,7 @@ class StripchatTest {
         val page = parser.getPages(chapter(parser, queryBabe.url)).single()
 
         assertEquals(
-            "https://edge-hls.doppiocdn.media/hls/1011/master/1011_240p.m3u8?token=abc123",
+            "https://edge-hls.doppiocdn.media/hls/1011/master/1011_240p.m3u8?token=abc123&pkey=B0p93vi8Uj6AYyZb",
             page.url,
         )
         assertEquals(listOf(LIST_PAGE1), context.requests)

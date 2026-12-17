@@ -1,8 +1,10 @@
 package org.skepsun.kototoro.parsers.site.all
 
 import kotlinx.coroutines.runBlocking
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -11,6 +13,7 @@ import org.skepsun.kototoro.parsers.ContentLoaderContextMock
 import org.skepsun.kototoro.parsers.model.Content
 import org.skepsun.kototoro.parsers.model.ContentChapter
 import org.skepsun.kototoro.parsers.model.ContentListFilter
+import org.skepsun.kototoro.parsers.model.ContentPage
 import org.skepsun.kototoro.parsers.model.ContentRating
 import org.skepsun.kototoro.parsers.model.ContentSource
 import org.skepsun.kototoro.parsers.model.ContentState
@@ -32,6 +35,46 @@ class StripchatIntegrationTest {
 
     private val context = ContentLoaderContextMock
     private val parser = Stripchat(context)
+
+    private fun fetchPlayback(url: String, headers: Map<String, String>?): String {
+        val request = Request.Builder()
+            .url(url)
+            .apply {
+                headers?.forEach { (name, value) -> header(name, value) }
+            }
+            .tag(ContentSource::class.java, parser.source)
+            .build()
+        return context.httpClient.newCall(request).execute().use { response ->
+            val body = response.body?.string().orEmpty()
+            assertEquals(200, response.code, "播放地址不可用: $url")
+            body
+        }
+    }
+
+    /**
+     * 播放地址必须带 `pkey`，避免边缘 CDN 把清晰度清单 302 到 12 秒静态广告
+     * （`#EXT-X-MOUFLON-ADVERT` + `#EXT-X-ENDLIST`）。
+     */
+    private fun assertLiveHlsPlayback(page: ContentPage) {
+        assertTrue(page.url.contains("pkey="), "播放地址缺少 pkey: ${page.url}")
+        val master = fetchPlayback(page.url, page.headers).removePrefix("\uFEFF").trimStart()
+        assertTrue(master.startsWith("#EXTM3U"), "播放响应不是 HLS 清单: ${page.url}")
+        val mediaLine = master.lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() && !it.startsWith("#") }
+        assertNotNull(mediaLine, "HLS 清单缺少变体或分片地址: ${page.url}")
+        val mediaUrl = page.url.toHttpUrl().resolve(mediaLine!!)?.toString()
+            ?: error("无法解析 HLS 变体地址: $mediaLine")
+        val media = fetchPlayback(mediaUrl, page.headers).removePrefix("\uFEFF").trimStart()
+        assertTrue(media.startsWith("#EXTM3U"), "变体响应不是 HLS 清单: $mediaUrl")
+        assertFalse(media.contains("#EXT-X-MOUFLON-ADVERT"), "命中 12 秒广告清单: $mediaUrl")
+        assertFalse(media.contains("#EXT-X-ENDLIST"), "拿到静态结束清单而非持续直播: $mediaUrl")
+        assertTrue(media.contains("#EXTINF"), "直播媒体清单缺少分片: $mediaUrl")
+        val segment = media.lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() && !it.startsWith("#") }
+        assertNotNull(segment, "直播媒体清单缺少分片地址: $mediaUrl")
+    }
 
     @Test
     fun `list returns public live rooms and supports sort modes`() = runBlocking {
@@ -149,23 +192,8 @@ class StripchatIntegrationTest {
         val page = parser.getPages(chapter).single()
         assertTrue(page.url.startsWith("https://"), "播放地址应为 HTTPS: ${page.url}")
         assertTrue(page.url.substringBefore('?').endsWith(".m3u8"), "播放地址应为 HLS 清单: ${page.url}")
-        val hlsRequest = Request.Builder()
-            .url(page.url)
-            .apply {
-                page.headers?.forEach { (name, value) -> header(name, value) }
-            }
-            .tag(ContentSource::class.java, parser.source)
-            .build()
-        val body = context.httpClient.newCall(hlsRequest).execute().use { response ->
-            val text = response.body?.string().orEmpty()
-            println("pages: ${testedDetails.title} -> ${page.url} (${response.code})")
-            assertEquals(200, response.code, "播放地址不可用: ${page.url}")
-            text
-        }
-        assertTrue(
-            body.removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U"),
-            "播放响应不是 HLS 清单: ${page.url}",
-        )
+        println("pages: ${testedDetails.title} -> ${page.url}")
+        assertLiveHlsPlayback(page)
 
         val coverUrl = testedDetails.coverUrl ?: error("Expected cover for ${testedDetails.publicUrl}")
         val coverRequest = Request.Builder()
@@ -205,20 +233,6 @@ class StripchatIntegrationTest {
         assertTrue(page.url.startsWith("https://"))
         assertTrue(page.url.substringBefore('?').endsWith(".m3u8"))
         assertNotNull(page.headers?.get("User-Agent"))
-        val request = Request.Builder()
-            .url(page.url)
-            .apply {
-                page.headers?.forEach { (name, value) -> header(name, value) }
-            }
-            .tag(ContentSource::class.java, parser.source)
-            .build()
-        context.httpClient.newCall(request).execute().use { response ->
-            val body = response.body?.string().orEmpty()
-            assertEquals(200, response.code, "搜索兜底播放地址不可用: ${page.url}")
-            assertTrue(
-                body.removePrefix("\uFEFF").trimStart().startsWith("#EXTM3U"),
-                "搜索兜底播放响应不是 HLS 清单: ${page.url}",
-            )
-        }
+        assertLiveHlsPlayback(page)
     }
 }

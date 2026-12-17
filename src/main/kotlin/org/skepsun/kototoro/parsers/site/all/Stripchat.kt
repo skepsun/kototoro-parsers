@@ -39,7 +39,11 @@ import java.util.Locale
  *   `activity`/`interest` 分组返回；空命中时各组 `models` 均为空，不做推荐兜底。
  *   搜索接口支持 `primaryTag` 与 `filterGroupTags`，但不接受 `sortBy`，因此搜索时忽略排序。
  * - 列表 API 直接返回 `hlsPlaylist`；搜索 API 不返回 `hlsPlaylist`，此时从公开个人页 SSR
- *   状态中的 `hlsStreamUrlTemplate` 还原同一边缘 HLS 地址，绝不调用 403 的 `/cam` 接口。
+ *   状态中的 `hlsStreamUrlTemplate` 还原同一边缘 HLS 地址（`_auto` 自适应主清单），绝不调用
+ *   403 的 `/cam` 接口。
+ * - 播放地址必须带站点公开协议参数 `pkey`：缺少 `pkey` 时边缘 CDN 会把清晰度清单 302 到
+ *   `cpa/v4/stream.m3u8` 的 12 秒静态广告（`#EXT-X-MOUFLON-ADVERT` + `#EXT-X-ENDLIST`），
+ *   导致播放器只能播广告且播完即停；带 `pkey` 后主清单会把参数透传到真实直播分片清单。
  * - 公开列表、搜索、个人页和公开直播流匿名即可访问；账号只影响收藏、历史及付费私房等
  *   受限能力，因此不实现 `ContentParserAuthProvider`，也不绕过付费墙。
  */
@@ -554,7 +558,7 @@ internal class Stripchat(context: ContentLoaderContext) : PagedContentParser(
             .replace("{streamName}", streamName)
             .replace("{suffix}", HLS_DEFAULT_SUFFIX)
         if (candidate.contains('{') || candidate.contains('}')) return null
-        return validHlsUrlOrNull(candidate)
+        return validHlsUrlOrNull(candidate)?.let(::withPlaybackPkey)
     }
 
     private fun primaryTagFor(filter: ContentListFilter): String {
@@ -702,8 +706,17 @@ internal class Stripchat(context: ContentLoaderContext) : PagedContentParser(
 
     private fun snapshotKeyId(id: String): String = "id:$id"
 
-    private fun validatePlaybackUrl(raw: String, url: String): String = validHlsUrlOrNull(raw)
-        ?: throw ParseException("Stripchat: 无效的 HLS 播放地址：$raw", url)
+    private fun validatePlaybackUrl(raw: String, url: String): String =
+        validHlsUrlOrNull(raw)?.let(::withPlaybackPkey)
+            ?: throw ParseException("Stripchat: 无效的 HLS 播放地址：$raw", url)
+
+    private fun withPlaybackPkey(url: String): String {
+        val parsed = url.toHttpUrlOrNull() ?: return url
+        return parsed.newBuilder()
+            .setQueryParameter("pkey", HLS_PKEY)
+            .build()
+            .toString()
+    }
 
     private fun validHlsUrlOrNull(raw: String?): String? {
         val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -856,7 +869,8 @@ internal class Stripchat(context: ContentLoaderContext) : PagedContentParser(
         const val TAGS_CONFIG_PATH = "/api/front/tags/config/static"
         const val PRIMARY_TAG_PREFIX = "primaryTag"
         const val DEFAULT_PRIMARY_TAG = "girls"
-        const val HLS_DEFAULT_SUFFIX = "_240p"
+        const val HLS_DEFAULT_SUFFIX = "_auto"
+        const val HLS_PKEY = "B0p93vi8Uj6AYyZb"
         const val PRELOADED_STATE_NAME = "__PRELOADED_STATE__"
 
         val PRELOADED_STATE_ASSIGNMENT = Regex("window\\.$PRELOADED_STATE_NAME\\s*=")
