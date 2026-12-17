@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>黑料网 - 首页</title>
+</head>
+<body>
+<header>
+    <nav class="category-nav">
+        <div class="category-nav__item">
+            <a href="/" class="category-nav__link"><span class="category-nav__label">首页</span></a>
+        </div>
+        <div class="category-nav__item">
+            <a href="/hlcg/" class="category-nav__link"><span class="category-nav__label">最新黑料</span></a>
+        </div>
+        <div class="category-nav__item">
+            <a href="/jrrs/" class="category-nav__link"><span class="category-nav__label">今日热瓜</span></a>
+        </div>
+        <div class="category-nav__item">
+            <a href="/youliao/" class="category-nav__link"><span class="category-nav__label">有料局</span></a>
+        </div>
+        <div class="category-nav__item">
+            <a href="/tags/" class="category-nav__link"><span class="category-nav__label">标签</span></a>
+        </div>
+        <div class="category-nav__item">
+            <a href="/hlcg/" class="category-nav__link"><span class="category-nav__label">重复分类</span></a>
+        </div>
+    </nav>
+</header>
+<main id="home-main-content">
+    <div class="video-list">
+        <div class="video-item">
+            <a class="cursor-pointer" href="/archives/101/">
+                <div class="video-item-img">
+                    <img z-image-loader-url="https://img.example.com/covers/101.jpg" alt="置顶测试视频 A">
+                </div>
+            </a>
+        </div>
+        <div class="video-item">
+            <a class="cursor-pointer" href="https://heiliao.com/archives/102/">
+                <div class="video-item-img">
+                    <h3 class="title">普通测试视频 B</h3>
+                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+                         z-image-loader-url="/uploads/102.jpg" alt="不应使用的 alt">
+                </div>
+            </a>
+        </div>
+        <div hidden>
+            <div class="video-item">
+                <a href="/archives/999/">
+                    <div class="video-item-img">
+                        <h3 class="title">隐藏广告测试</h3>
+                        <img z-image-loader-url="https://img.example.com/ad.jpg" alt="广告">
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="video-item">
+            <a href="/ad/click/">
+                <div class="video-item-img">
+                    <h3 class="title">外链广告</h3>
+                    <img z-image-loader-url="https://img.example.com/ad2.jpg" alt="外链广告">
+                </div>
+            </a>
+        </div>
+        <div class="video-item">
+            <a class="cursor-pointer" href="/archives/102/">
+                <div class="video-item-img">
+                    <h3 class="title">重复测试视频 B</h3>
+                    <img z-image-loader-url="https://img.example.com/covers/102-dup.jpg" alt="重复">
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+<div class="pagination">
+    <a class="page-item next" href="/page/2/">下一页</a>
+</div>
+</body>
+</html>

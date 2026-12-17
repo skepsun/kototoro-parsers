@@ -1,0 +1,25 @@
+{
+  "code": 0,
+  "data": {
+    "list": [
+      {
+        "id": 603,
+        "title": "搜索第二页命中",
+        "thumb": "https://img.example.com/search/603.jpg"
+      }
+    ],
+    "cur_page": 2,
+    "total_page": 2,
+    "limit": 10,
+    "count": 11,
+    "recommend_list": [
+      {
+        "id": 999,
+        "title": "推荐干扰项",
+        "thumb": "https://img.example.com/search/999.jpg"
+      }
+    ],
+    "show_recommend": true,
+    "ads": []
+  }
+}

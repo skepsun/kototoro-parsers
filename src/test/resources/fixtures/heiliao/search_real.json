@@ -1,0 +1,30 @@
+{
+  "code": 0,
+  "data": {
+    "list": [
+      {
+        "id": 601,
+        "title": "搜索测试命中 A",
+        "thumb": "https://img.example.com/search/601.jpg"
+      },
+      {
+        "id": 602,
+        "title": "搜索测试命中 B",
+        "thumb": "/uploads/search-602.jpg"
+      }
+    ],
+    "cur_page": 1,
+    "total_page": 2,
+    "limit": 10,
+    "count": 12,
+    "recommend_list": [
+      {
+        "id": 999,
+        "title": "推荐干扰项",
+        "thumb": "https://img.example.com/search/999.jpg"
+      }
+    ],
+    "show_recommend": true,
+    "ads": []
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "code": 0,
+  "data": {
+    "list": [],
+    "cur_page": 1,
+    "total_page": 0,
+    "limit": 10,
+    "count": 0,
+    "recommend_list": [
+      {
+        "id": 999,
+        "title": "推荐干扰项一",
+        "thumb": "https://img.example.com/search/999.jpg"
+      },
+      {
+        "id": 997,
+        "title": "推荐干扰项二",
+        "thumb": "https://img.example.com/search/997.jpg"
+      }
+    ],
+    "show_recommend": true,
+    "ads": [
+      {
+        "id": 996,
+        "title": "广告干扰项",
+        "thumb": "https://img.example.com/search/996.jpg"
+      }
+    ]
+  }
+}
