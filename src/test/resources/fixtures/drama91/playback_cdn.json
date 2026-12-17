@@ -1,0 +1,1 @@
+{"data": {"manifest_method": "GET", "cdn": {"m3u8Enabled": true, "authKey": "x-cdn-auth", "authValue": "tok123", "app": "158"}, "id": "101", "streams": {"main": "https://hls.example.test/videos/abc/abc.m3u8?auth_key=1-0&v=3", "hevc": "", "preview": ""}, "n": 1}, "status": 1, "msg": ""}
