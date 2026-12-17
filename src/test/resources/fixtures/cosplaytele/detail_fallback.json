@@ -1,0 +1,18 @@
+[
+  {
+    "id": 888,
+    "slug": "fallback-cover",
+    "title": {
+      "rendered": "Fallback cover post"
+    },
+    "link": "https://cosplaytele.com/fallback-cover/",
+    "date": "2026-12-02T08:30:00",
+    "featured_media": 0,
+    "categories": [],
+    "tags": [],
+    "_links": {},
+    "content": {
+      "rendered": "<blockquote><p><strong>Cosplayer: Fallback Cosplayer</strong><br /><strong>Photos: 2 photos</strong></p></blockquote>\n<div class=\"gallery\">\n<figure class=\"gallery-item\"><a href=\"https://cosplaytele.com/wp-content/uploads/2026/12/fallback-1.webp\"><img src=\"https://cosplaytele.com/wp-content/uploads/2026/12/fallback-1.webp\" /></a></figure>\n<figure class=\"gallery-item\"><a href=\"https://cosplaytele.com/wp-content/uploads/2026/12/fallback-2.webp\"><img src=\"https://cosplaytele.com/wp-content/uploads/2026/12/fallback-2.webp\" /></a></figure>\n</div>"
+    }
+  }
+]

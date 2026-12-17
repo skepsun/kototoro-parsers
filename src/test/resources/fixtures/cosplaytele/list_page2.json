@@ -1,0 +1,46 @@
+[
+  {
+    "id": 536630,
+    "slug": "shenhe-8",
+    "title": {
+      "rendered": "咬一口兔娘ovo (Yaokoututu) cosplay Shenhe &#8211; Genshin Impact Vol.8"
+    },
+    "link": "https://cosplaytele.com/shenhe-8/",
+    "date": "2026-12-14T10:00:00",
+    "featured_media": 0,
+    "categories": [
+      194,
+      433
+    ],
+    "tags": [
+      48
+    ],
+    "_links": {},
+    "_embedded": {
+      "wp:term": [
+        [
+          {
+            "id": 194,
+            "name": "Cosplay Ero",
+            "slug": "cosplay-ero",
+            "taxonomy": "category"
+          },
+          {
+            "id": 433,
+            "name": "咬一口兔娘ovo (Yaokoututu)",
+            "slug": "sticky-bunny",
+            "taxonomy": "category"
+          }
+        ],
+        [
+          {
+            "id": 48,
+            "name": "Shenhe",
+            "slug": "shenhe",
+            "taxonomy": "post_tag"
+          }
+        ]
+      ]
+    }
+  }
+]

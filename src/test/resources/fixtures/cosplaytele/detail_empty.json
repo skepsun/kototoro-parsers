@@ -1,0 +1,21 @@
+[
+  {
+    "id": 999999,
+    "slug": "empty-post",
+    "title": {
+      "rendered": "Empty post"
+    },
+    "link": "https://cosplaytele.com/empty-post/",
+    "date": "2026-12-01T00:00:00",
+    "featured_media": 0,
+    "categories": [],
+    "tags": [],
+    "_links": {},
+    "_embedded": {
+      "wp:term": []
+    },
+    "content": {
+      "rendered": "<blockquote><p><strong>Cosplayer: Nobody</strong></p></blockquote><div class=\"ads\"><img src=\"https://ads.example.com/banner.jpg\"></div><iframe src=\"https://cossora.stream/embed/empty\"></iframe>"
+    }
+  }
+]

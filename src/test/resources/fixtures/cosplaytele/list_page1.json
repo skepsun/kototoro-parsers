@@ -1,0 +1,144 @@
+[
+  {
+    "id": 536636,
+    "slug": "shenhe-10",
+    "title": {
+      "rendered": "咬一口兔娘ovo (Yaokoututu) cosplay Shenhe &#8211; Genshin Impact &#8220;118 photos and 2 videos&#8221;"
+    },
+    "link": "https://cosplaytele.com/shenhe-10/",
+    "date": "2026-12-16T16:18:53",
+    "featured_media": 536768,
+    "categories": [
+      194,
+      398,
+      23,
+      433
+    ],
+    "tags": [
+      25,
+      48
+    ],
+    "_links": {},
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 536768,
+          "source_url": "https://cosplaytele.com/wp-content/uploads/2026/12/Yaokoututu-cosplay-Shenhe-Genshin-Impact-1_result.webp",
+          "media_details": {
+            "sizes": {
+              "full": {
+                "source_url": "https://cosplaytele.com/wp-content/uploads/2026/12/Yaokoututu-cosplay-Shenhe-Genshin-Impact-1_result.webp"
+              }
+            }
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 194,
+            "name": "Cosplay Ero",
+            "slug": "cosplay-ero",
+            "taxonomy": "category"
+          },
+          {
+            "id": 398,
+            "name": "Cosplay Game",
+            "slug": "cosplay-game",
+            "taxonomy": "category"
+          },
+          {
+            "id": 23,
+            "name": "Cosplay Genshin Impact",
+            "slug": "cosplay-genshin-impact",
+            "taxonomy": "category"
+          },
+          {
+            "id": 433,
+            "name": "咬一口兔娘ovo (Yaokoututu)",
+            "slug": "sticky-bunny",
+            "taxonomy": "category"
+          }
+        ],
+        [
+          {
+            "id": 25,
+            "name": "Genshin Impact",
+            "slug": "genshin-impact",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 48,
+            "name": "Shenhe",
+            "slug": "shenhe",
+            "taxonomy": "post_tag"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": 536635,
+    "slug": "eris-greyrat",
+    "title": {
+      "rendered": "Byoru cosplay Eris Greyrat &#8211; Mushoku Tensei"
+    },
+    "link": "https://cosplaytele.com/eris-greyrat/",
+    "date": "2026-12-16T12:05:00",
+    "featured_media": 536769,
+    "categories": [
+      194,
+      399,
+      104
+    ],
+    "tags": [
+      25,
+      132
+    ],
+    "_links": {},
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 536769,
+          "source_url": "https://cosplaytele.com/wp-content/uploads/2026/12/Byoru-cosplay-Eris-Greyrat-1_result.webp"
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 194,
+            "name": "Cosplay Ero",
+            "slug": "cosplay-ero",
+            "taxonomy": "category"
+          },
+          {
+            "id": 399,
+            "name": "Cosplay Anime/Manga",
+            "slug": "cosplay-anime-manga",
+            "taxonomy": "category"
+          },
+          {
+            "id": 104,
+            "name": "Byoru",
+            "slug": "byoru",
+            "taxonomy": "category"
+          }
+        ],
+        [
+          {
+            "id": 25,
+            "name": "Genshin Impact",
+            "slug": "genshin-impact",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 132,
+            "name": "2B",
+            "slug": "2b",
+            "taxonomy": "post_tag"
+          }
+        ]
+      ]
+    }
+  }
+]
