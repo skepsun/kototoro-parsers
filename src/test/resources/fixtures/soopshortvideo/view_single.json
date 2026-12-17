@@ -1,0 +1,34 @@
+{
+  "result": 1,
+  "data": {
+    "title_no": 100000001,
+    "title": "短视频示例 A",
+    "writer_nick": "BJ示例",
+    "flag": "SUCCEED",
+    "file_type": "CATCH",
+    "vod_category": "00130000",
+    "grade": 0,
+    "hash_tags": ["여캠", "섹시댄스", "C++"],
+    "hashtags": "여캠,섹시댄스,C++",
+    "thumb": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000001",
+    "view_cnt": 24821,
+    "total_file_duration": 30000,
+    "write_tm": "2026-11-23 00:07:27",
+    "is_public": 1,
+    "sub_upload_type": "",
+    "is_paid": false,
+    "is_ppv": false,
+    "adult_status": "pass",
+    "code": 0,
+    "files": [
+      {
+        "idx": 912,
+        "hide": "N",
+        "duration": 30000,
+        "file_order": 1,
+        "file": "https://vod-normal-global-cdn-z02.sooplive.co.kr/spkt/clip/20261122/AAAA/1.smil/manifest.m3u8?rp=o00&ut=1795360479",
+        "file_info_key": "clip_20261122_AAAA_1_1"
+      }
+    ]
+  }
+}

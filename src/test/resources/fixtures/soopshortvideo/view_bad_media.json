@@ -1,0 +1,31 @@
+{
+  "result": 1,
+  "data": {
+    "title_no": 100000005,
+    "title": "无效播放地址示例",
+    "writer_nick": "BJ示例五",
+    "flag": "SUCCEED",
+    "file_type": "CATCH",
+    "vod_category": "00130000",
+    "grade": 0,
+    "adult_status": "pass",
+    "hash_tags": ["섹시댄스"],
+    "thumb": "https://videoimg.sooplive.com/sample5.jpg",
+    "view_cnt": 13,
+    "total_file_duration": 30000,
+    "write_tm": "2026-11-20 00:00:00",
+    "is_public": 1,
+    "sub_upload_type": "",
+    "is_paid": false,
+    "is_ppv": false,
+    "files": [
+      {
+        "idx": 918,
+        "hide": "N",
+        "file_order": 1,
+        "file": "http://vod-normal-global-cdn-z02.sooplive.co.kr/spkt/clip/20261120/FFFF/1.smil/manifest.mp4",
+        "file_info_key": "clip_20261120_FFFF_1_1"
+      }
+    ]
+  }
+}

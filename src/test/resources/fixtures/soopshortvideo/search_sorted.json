@@ -1,0 +1,25 @@
+{
+  "RESULT": 1,
+  "TOTAL_CNT": 1,
+  "HAS_MORE_LIST": false,
+  "DATA": [
+    {
+      "title_no": "100000040",
+      "title": "短视频示例 E",
+      "file_type": "CATCH",
+      "vod_category": "00130000",
+      "grade": "0",
+      "auth": "OPEN_ALL",
+      "ppv": false,
+      "ppv_yn": "N",
+      "fan_flag": 0,
+      "subs_flag": 0,
+      "hash_tags": ["비키니"],
+      "user_nick": "BJ示例四十",
+      "duration": "0:55",
+      "view_cnt": 321,
+      "reg_date": "2026-11-18 08:00:00",
+      "thumbnail_path": "https://videoimg.sooplive.com/sample40.jpg"
+    }
+  ]
+}

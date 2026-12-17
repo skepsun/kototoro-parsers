@@ -1,0 +1,40 @@
+{
+  "result": 1,
+  "data": {
+    "title_no": 100000002,
+    "title": "多分片示例",
+    "writer_nick": "BJ示例二",
+    "flag": "SUCCEED",
+    "file_type": "CATCH",
+    "vod_category": "00130000",
+    "grade": 0,
+    "hash_tags": ["섹시댄스"],
+    "thumb": "https://videoimg.sooplive.com/sample2.jpg",
+    "view_cnt": 1200,
+    "total_file_duration": 65000,
+    "write_tm": "2026-11-22 12:00:00",
+    "is_public": 1,
+    "sub_upload_type": "",
+    "is_paid": false,
+    "is_ppv": false,
+    "adult_status": "pass",
+    "files": [
+      {
+        "idx": 913,
+        "hide": "N",
+        "duration": 30000,
+        "file_order": 1,
+        "file": "https://vod-normal-global-cdn-z02.sooplive.co.kr/spkt/clip/20261122/BBBB/1.smil/manifest.m3u8?rp=o00&ut=1795360480",
+        "file_info_key": "clip_20261122_BBBB_1_1"
+      },
+      {
+        "idx": 914,
+        "hide": "N",
+        "duration": 35000,
+        "file_order": 2,
+        "file": "https://vod-normal-global-cdn-z02.sooplive.co.kr/spkt/clip/20261122/BBBB/2.smil/manifest.m3u8?rp=o00&ut=1795360481",
+        "file_info_key": "clip_20261122_BBBB_1_2"
+      }
+    ]
+  }
+}

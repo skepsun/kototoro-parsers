@@ -1,0 +1,25 @@
+{
+  "RESULT": 1,
+  "TOTAL_CNT": 226,
+  "HAS_MORE_LIST": false,
+  "DATA": [
+    {
+      "title_no": "100000030",
+      "title": "短视频示例 F",
+      "file_type": "CATCH",
+      "vod_category": "00130000",
+      "grade": "0",
+      "auth": "OPEN_ALL",
+      "ppv": false,
+      "ppv_yn": "N",
+      "fan_flag": 0,
+      "subs_flag": 0,
+      "hash_tags": ["란제리"],
+      "user_nick": "BJ示例三十",
+      "duration": "0:40",
+      "view_cnt": 420,
+      "reg_date": "2026-11-19 10:00:00",
+      "thumbnail_path": "https://videoimg.sooplive.com/sample30.jpg"
+    }
+  ]
+}

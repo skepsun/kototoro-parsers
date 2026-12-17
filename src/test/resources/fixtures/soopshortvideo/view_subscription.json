@@ -1,0 +1,31 @@
+{
+  "result": 1,
+  "data": {
+    "title_no": 100000004,
+    "title": "订阅专享示例",
+    "writer_nick": "BJ示例四",
+    "flag": "SUCCEED",
+    "file_type": "CATCH",
+    "vod_category": "00130000",
+    "grade": 0,
+    "adult_status": "pass",
+    "hash_tags": ["섹시댄스"],
+    "thumb": "https://videoimg.sooplive.com/sample4.jpg",
+    "view_cnt": 11,
+    "total_file_duration": 30000,
+    "write_tm": "2026-11-20 00:00:00",
+    "is_public": 1,
+    "sub_upload_type": "SUBSCRIPTION",
+    "is_paid": false,
+    "is_ppv": false,
+    "files": [
+      {
+        "idx": 916,
+        "hide": "N",
+        "file_order": 1,
+        "file": "https://vod-normal-global-cdn-z02.sooplive.co.kr/spkt/clip/20261120/DDDD/1.smil/manifest.m3u8?rp=o00&ut=1795360483",
+        "file_info_key": "clip_20261120_DDDD_1_1"
+      }
+    ]
+  }
+}

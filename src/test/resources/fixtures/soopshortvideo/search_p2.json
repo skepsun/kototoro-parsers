@@ -1,0 +1,40 @@
+{
+  "RESULT": 1,
+  "TOTAL_CNT": 226,
+  "HAS_MORE_LIST": true,
+  "DATA": [
+    {
+      "title_no": "100000020",
+      "title": "短视频示例 D",
+      "file_type": "CATCH",
+      "vod_category": "00130000",
+      "grade": "0",
+      "auth": "OPEN_ALL",
+      "ppv": false,
+      "ppv_yn": "N",
+      "fan_flag": 0,
+      "subs_flag": 0,
+      "hash_tags": ["섹시남캠"],
+      "user_nick": "BJ示例二十",
+      "duration": "2:05",
+      "view_cnt": 900,
+      "reg_date": "2026-11-20 18:00:00",
+      "thumbnail_path": "https://videoimg.sooplive.com/sample20.jpg"
+    },
+    {
+      "title_no": "100000021",
+      "title": "付费点播示例二",
+      "file_type": "CATCH",
+      "vod_category": "00130000",
+      "grade": "0",
+      "auth": "OPEN_ALL",
+      "ppv": true,
+      "ppv_yn": "N",
+      "fan_flag": 0,
+      "subs_flag": 0,
+      "hash_tags": ["섹시댄스"],
+      "user_nick": "BJ示例二十一",
+      "thumbnail_path": "https://videoimg.sooplive.com/sample21.jpg"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "RESULT": 1,
+  "TOTAL_CNT": 0,
+  "HAS_MORE_LIST": false,
+  "DATA": [],
+  "RELATED_DATA": {
+    "VOD": [
+      {
+        "title_no": "100000090",
+        "title": "相关推荐干扰项",
+        "file_type": "CATCH",
+        "vod_category": "00130000",
+        "grade": "0",
+        "hash_tags": ["섹시댄스"],
+        "thumbnail_path": "https://videoimg.sooplive.com/rel.jpg"
+      }
+    ],
+    "BJ": []
+  },
+  "CATCH_DATA": [
+    {
+      "title_no": "100000091",
+      "title": "短视频推荐干扰项",
+      "file_type": "CATCH",
+      "vod_category": "00130000",
+      "grade": "0",
+      "hash_tags": ["섹시댄스"],
+      "thumbnail_path": "https://videoimg.sooplive.com/catch.jpg"
+    }
+  ],
+  "RECOMMEND_DATA": [
+    {
+      "title_no": "100000092",
+      "title": "推荐流干扰项",
+      "file_type": "CATCH",
+      "vod_category": "00130000",
+      "grade": "0",
+      "hash_tags": ["섹시댄스"],
+      "thumbnail_path": "https://videoimg.sooplive.com/rec.jpg"
+    }
+  ]
+}
