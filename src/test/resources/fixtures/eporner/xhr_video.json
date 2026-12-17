@@ -1,0 +1,44 @@
+{
+  "vid": "tpcKqJZzSUz",
+  "videoFID": 19257837,
+  "duration": 4124,
+  "watchId": "REDACTED",
+  "available" : true,
+  "fallback" : false,
+  "code": 0,
+  "message" : "",
+  "sources": {
+    "mp4": {
+
+      "1080p@60fps HD": {
+      "labelShort": "1080p",
+      "src": "https://vid-s11-n50-fr-cdn.eporner.com/v5/NooFm1DBd_gZ0lDmw_XEdw/1797508463_203.0.113.1_1256/19257837-1080p.mp4",
+        "type": "video/mp4",
+        "default": false
+      },
+      "720p@60fps HD": {
+      "labelShort": "720p",
+      "src": "https://vid-s2-c50-fr-cdn.eporner.com/v5/NooFm1DBd_gZ0lDmw_XEdw/1797508463_203.0.113.1_1256/19257837-720p.mp4",
+        "type": "video/mp4",
+        "default": true
+      },
+      "480p": {
+      "labelShort": "480p",
+      "src": "https://vid-s11-n50-fr-cdn.eporner.com/v5/NooFm1DBd_gZ0lDmw_XEdw/1797508463_203.0.113.1_1256/19257837-480p.mp4",
+        "type": "video/mp4",
+        "default": false
+      },
+      "360p": {
+      "labelShort": "360p",
+      "src": "https://vid-s11-n50-fr-cdn.eporner.com/v5/NooFm1DBd_gZ0lDmw_XEdw/1797508463_203.0.113.1_1256/19257837-360p.mp4",
+        "type": "video/mp4",
+        "default": false
+      },
+      "240p": {
+      "labelShort": "240p",
+      "src": "https://vid-s2-c50-fr-cdn.eporner.com/v5/NooFm1DBd_gZ0lDmw_XEdw/1797508463_203.0.113.1_1256/19257837-240p.mp4",
+        "type": "video/mp4",
+        "default": false
+      }    }
+          }
+}
