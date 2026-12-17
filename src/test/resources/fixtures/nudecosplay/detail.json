@@ -1,0 +1,65 @@
+[
+  {
+    "id": 950001,
+    "slug": "sample-aurora-set",
+    "link": "https://nudecosplay.biz/sample-aurora-set/",
+    "date": "2026-12-01T10:00:00",
+    "modified": "2026-12-02T11:30:00",
+    "title": {
+      "rendered": "Sample &amp; Aurora &#8211; Set One"
+    },
+    "featured_media": 501,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/950001"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 501,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-Cover.jpg",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 100,
+            "taxonomy": "category",
+            "slug": "sample-category",
+            "name": "Sample Category"
+          },
+          {
+            "id": 101,
+            "taxonomy": "category",
+            "slug": "sample-extra",
+            "name": "Sample &amp; Extra"
+          }
+        ],
+        [
+          {
+            "id": 200,
+            "taxonomy": "post_tag",
+            "slug": "sample-tag",
+            "name": "Sample Tag"
+          },
+          {
+            "id": 201,
+            "taxonomy": "post_tag",
+            "slug": "aurora",
+            "name": "Aurora"
+          }
+        ]
+      ]
+    },
+    "content": {
+      "rendered": "<p>\n<a href='https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-01.jpg' class='hide_img remove_img' style='display: none;'><img src=\"https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-01.jpg\" alt=\"Sample 1\" /></a><br />\n<img src=\"https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-01.jpg\" alt=\"Duplicate 1\" />\n<img src=\"/wp-content/themes/jnews/assets/img/jeg-empty.png\" data-src=\"/wp-content/uploads/2026/01/Sample-Aurora-02.webp\" alt=\"Sample 2\" />\n<img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==\" data-lazy-src=\"https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-03.png\" alt=\"Sample 3\" />\n<img data-original=\"//nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-04.jpeg\" alt=\"Sample 4\" />\n<img src=\"https://nudecosplay.biz/wp-content/themes/jnews/assets/img/jeg-empty.png\" srcset=\"/wp-content/uploads/2026/01/Sample-Aurora-05-300x400.jpg 300w, /wp-content/uploads/2026/01/Sample-Aurora-05.jpg 1200w\" alt=\"Sample 5\" />\n<img src=\"wp-content/uploads/2026/01/Sample-Aurora-06.gif\" alt=\"Sample 6\" />\n<a href=\"https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-07.jpg\">Open</a>\n<a href=\"https://nudecosplay.biz/sample-aurora-set/\"><img src=\"https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-08.jpg\" alt=\"Sample 8\" /></a>\n<img src=\"https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-09.JPG\" alt=\"Sample 9\" />\n<img src=\"https://nudecosplay.biz/wp-content/uploads/2026/01/jeg-empty.png\" alt=\"Placeholder\" />\n<img src=\"data:image/png;base64,AAAA\" alt=\"Data only\" />\n<img src=\"https://cdn.example.com/banners/External.jpg\" alt=\"External\" />\n<iframe src=\"https://example.com/ad\"></iframe>\n</p>",
+      "protected": false
+    }
+  }
+]

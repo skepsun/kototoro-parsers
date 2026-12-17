@@ -1,0 +1,49 @@
+[
+  {
+    "id": 960002,
+    "slug": "popular-today",
+    "link": "https://nudecosplay.biz/popular-today/",
+    "date": "2026-12-01T10:00:00",
+    "modified": "2026-12-01T10:00:00",
+    "title": {
+      "rendered": "Popular Today"
+    },
+    "featured_media": 502,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/960002"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 502,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/popular-today-cover.jpg",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 100,
+            "taxonomy": "category",
+            "slug": "sample-category",
+            "name": "Sample Category"
+          }
+        ],
+        [
+          {
+            "id": 200,
+            "taxonomy": "post_tag",
+            "slug": "sample-tag",
+            "name": "Sample Tag"
+          }
+        ]
+      ]
+    }
+  }
+]

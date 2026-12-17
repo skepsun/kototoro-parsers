@@ -1,0 +1,26 @@
+[
+  {
+    "id": 100,
+    "name": "Sample Category",
+    "slug": "sample-category",
+    "count": 12
+  },
+  {
+    "id": 101,
+    "name": "Sample &amp; Extra",
+    "slug": "sample-extra",
+    "count": 3
+  },
+  {
+    "id": 102,
+    "name": "Empty Category",
+    "slug": "empty-category",
+    "count": 0
+  },
+  {
+    "id": 1,
+    "name": "Uncategorized",
+    "slug": "uncategorized",
+    "count": 5
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "id": 960005,
+    "slug": "popular-year",
+    "link": "https://nudecosplay.biz/popular-year/",
+    "date": "2026-12-01T10:00:00",
+    "modified": "2026-12-01T10:00:00",
+    "title": {
+      "rendered": "Popular Year"
+    },
+    "featured_media": 505,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/960005"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 505,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/popular-year-cover.jpg",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 100,
+            "taxonomy": "category",
+            "slug": "sample-category",
+            "name": "Sample Category"
+          }
+        ],
+        [
+          {
+            "id": 200,
+            "taxonomy": "post_tag",
+            "slug": "sample-tag",
+            "name": "Sample Tag"
+          }
+        ]
+      ]
+    }
+  }
+]

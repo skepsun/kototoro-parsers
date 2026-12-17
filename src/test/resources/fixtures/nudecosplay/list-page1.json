@@ -1,0 +1,148 @@
+[
+  {
+    "id": 950001,
+    "slug": "sample-aurora-set",
+    "link": "https://nudecosplay.biz/sample-aurora-set/",
+    "date": "2026-12-01T10:00:00",
+    "modified": "2026-12-02T11:30:00",
+    "title": {
+      "rendered": "Sample &amp; Aurora &#8211; Set One"
+    },
+    "featured_media": 501,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/950001"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 501,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Aurora-Cover.jpg",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 100,
+            "taxonomy": "category",
+            "slug": "sample-category",
+            "name": "Sample Category"
+          },
+          {
+            "id": 101,
+            "taxonomy": "category",
+            "slug": "sample-extra",
+            "name": "Sample &amp; Extra"
+          }
+        ],
+        [
+          {
+            "id": 200,
+            "taxonomy": "post_tag",
+            "slug": "sample-tag",
+            "name": "Sample Tag"
+          },
+          {
+            "id": 201,
+            "taxonomy": "post_tag",
+            "slug": "aurora",
+            "name": "Aurora"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": 950002,
+    "slug": "sample-%e6%bc%a2-set",
+    "link": "https://nudecosplay.biz/sample-%e6%bc%a2-set/",
+    "date": "2026-11-20T08:00:00",
+    "modified": "2026-11-21T09:00:00",
+    "title": {
+      "rendered": "Sample 漢字 Set"
+    },
+    "featured_media": 502,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/950002"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 502,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Hanzi-Cover.webp",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 100,
+            "taxonomy": "category",
+            "slug": "sample-category",
+            "name": "Sample Category"
+          }
+        ],
+        [
+          {
+            "id": 202,
+            "taxonomy": "post_tag",
+            "slug": "sample-second",
+            "name": "Sample Second"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": 950003,
+    "slug": "sample-mirror-set",
+    "link": "https://nudecosplay.biz/sample-mirror-set/",
+    "date": "2026-11-10T08:00:00",
+    "modified": "2026-11-10T09:00:00",
+    "title": {
+      "rendered": "Sample Mirror Set"
+    },
+    "featured_media": 503,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/950003"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 503,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Mirror-Cover.png",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [],
+        [
+          {
+            "id": 203,
+            "taxonomy": "post_tag",
+            "slug": "sample-third",
+            "name": "Sample Third"
+          }
+        ]
+      ]
+    }
+  }
+]

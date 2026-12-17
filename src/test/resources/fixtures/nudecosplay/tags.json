@@ -1,0 +1,26 @@
+[
+  {
+    "id": 200,
+    "name": "Sample Tag",
+    "slug": "sample-tag",
+    "count": 30
+  },
+  {
+    "id": 201,
+    "name": "Aurora",
+    "slug": "aurora",
+    "count": 12
+  },
+  {
+    "id": 202,
+    "name": "Second &amp; Tag",
+    "slug": "second-tag",
+    "count": 5
+  },
+  {
+    "id": 203,
+    "name": "Empty Tag",
+    "slug": "empty-tag",
+    "count": 0
+  }
+]

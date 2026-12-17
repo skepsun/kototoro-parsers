@@ -1,0 +1,49 @@
+[
+  {
+    "id": 960003,
+    "slug": "popular-week",
+    "link": "https://nudecosplay.biz/popular-week/",
+    "date": "2026-12-01T10:00:00",
+    "modified": "2026-12-01T10:00:00",
+    "title": {
+      "rendered": "Popular Week"
+    },
+    "featured_media": 503,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/960003"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 503,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/popular-week-cover.jpg",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 100,
+            "taxonomy": "category",
+            "slug": "sample-category",
+            "name": "Sample Category"
+          }
+        ],
+        [
+          {
+            "id": 200,
+            "taxonomy": "post_tag",
+            "slug": "sample-tag",
+            "name": "Sample Tag"
+          }
+        ]
+      ]
+    }
+  }
+]

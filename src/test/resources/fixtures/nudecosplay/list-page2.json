@@ -1,0 +1,94 @@
+[
+  {
+    "id": 950004,
+    "slug": "sample-page-two-first",
+    "link": "https://nudecosplay.biz/sample-page-two-first/",
+    "date": "2026-10-01T10:00:00",
+    "modified": "2026-10-01T10:00:00",
+    "title": {
+      "rendered": "Sample Page Two First"
+    },
+    "featured_media": 504,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/950004"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 504,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Page2-1.jpg",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 100,
+            "taxonomy": "category",
+            "slug": "sample-category",
+            "name": "Sample Category"
+          },
+          {
+            "id": 101,
+            "taxonomy": "category",
+            "slug": "sample-extra",
+            "name": "Sample &amp; Extra"
+          }
+        ],
+        [
+          {
+            "id": 200,
+            "taxonomy": "post_tag",
+            "slug": "sample-tag",
+            "name": "Sample Tag"
+          },
+          {
+            "id": 201,
+            "taxonomy": "post_tag",
+            "slug": "aurora",
+            "name": "Aurora"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": 950005,
+    "slug": "sample-page-two-second",
+    "link": "https://nudecosplay.biz/sample-page-two-second/",
+    "date": "2026-09-01T10:00:00",
+    "modified": "2026-09-01T10:00:00",
+    "title": {
+      "rendered": "Sample Page Two Second"
+    },
+    "featured_media": 505,
+    "_links": {
+      "self": [
+        {
+          "href": "https://nudecosplay.biz/wp-json/wp/v2/posts/950005"
+        }
+      ]
+    },
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 505,
+          "source_url": "https://nudecosplay.biz/wp-content/uploads/2026/01/Sample-Page2-2.jpg",
+          "media_details": {
+            "sizes": {}
+          }
+        }
+      ],
+      "wp:term": [
+        [],
+        []
+      ]
+    }
+  }
+]
