@@ -1,0 +1,20 @@
+{
+  "id": 9100001,
+  "created_at": "2026-01-02T03:04:05.678-05:00",
+  "rating": "s",
+  "score": 42,
+  "fav_count": 7,
+  "file_ext": "jpg",
+  "image_width": 1200,
+  "image_height": 1600,
+  "md5": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "file_url": "https://cdn.donmai.us/original/aa/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg",
+  "large_file_url": "https://cdn.donmai.us/sample/aa/aa/sample-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg",
+  "preview_file_url": "https://cdn.donmai.us/180x180/aa/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg",
+  "tag_string": "1girl solo smile sample_character sample_series sample_artist highres commentary_request",
+  "tag_string_general": "1girl solo smile",
+  "tag_string_character": "sample_character",
+  "tag_string_copyright": "sample_series",
+  "tag_string_artist": "sample_artist",
+  "tag_string_meta": "highres commentary_request"
+}
