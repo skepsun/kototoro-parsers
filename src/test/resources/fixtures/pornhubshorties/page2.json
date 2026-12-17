@@ -1,0 +1,47 @@
+{
+    "seed": 111222333,
+    "offset": 20,
+    "isEmpty": false,
+    "videos": [
+        {
+            "vkey": "p2aa11bb22ccd",
+            "videoTitle": "Fixture Page Two One",
+            "largePreviewUrl": "https://cdn.example.test/shorties/p2-one-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/p2-one.jpg",
+            "name": "Fixture Uploader P2A",
+            "metaDescription": "Fixture page two item one."
+        },
+        {
+            "vkey": "p2bb22cc33dde",
+            "videoTitle": "Fixture Page Two Two",
+            "largePreviewUrl": "https://cdn.example.test/shorties/p2-two-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/p2-two.jpg",
+            "name": "Fixture Uploader P2B",
+            "metaDescription": "Fixture page two item two."
+        },
+        {
+            "vkey": "p2cc33dd44eef",
+            "videoTitle": "Fixture Page Two Three",
+            "largePreviewUrl": "https://cdn.example.test/shorties/p2-three-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/p2-three.jpg",
+            "name": "Fixture Uploader P2C",
+            "metaDescription": "Fixture page two item three."
+        },
+        {
+            "vkey": "p2dd44ee55ffa",
+            "videoTitle": "Fixture Page Two Four",
+            "largePreviewUrl": "https://cdn.example.test/shorties/p2-four-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/p2-four.jpg",
+            "name": "Fixture Uploader P2D",
+            "metaDescription": "Fixture page two item four."
+        },
+        {
+            "vkey": "p2ee55ff66aab",
+            "videoTitle": "Fixture Page Two Five",
+            "largePreviewUrl": "https://cdn.example.test/shorties/p2-five-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/p2-five.jpg",
+            "name": "Fixture Uploader P2E",
+            "metaDescription": "Fixture page two item five."
+        }
+    ]
+}

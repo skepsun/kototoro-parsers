@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Fixture Shortie One - Detail</title>
+</head>
+<body>
+<div id="shorties" class="slider-container" data-token="fixture-token-straight"></div>
+<script>
+    var ddSeed = 111222333, ddOffset = 10;
+    JSON_SHORTIES = insertAfterNthPosition([
+        {
+            "vkey": "bb22cc33dd44e",
+            "videoTitle": "Fixture Shortie Two",
+            "largePreviewUrl": "https://cdn.example.test/shorties/two-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/two.jpg",
+            "name": "Fixture Uploader Two",
+            "metaDescription": "Fixture shortie two description.",
+            "mediaDefinitions": [
+                {
+                    "format": "hls",
+                    "quality": "480",
+                    "height": 854,
+                    "width": 480,
+                    "videoUrl": "https://cdn.example.test/videos/bb22cc33dd44e/480/hls.m3u8"
+                }
+            ]
+        },
+        {
+            "vkey": "aa11bb22cc33d",
+            "videoTitle": "Fixture Shortie One",
+            "largePreviewUrl": "https://cdn.example.test/shorties/one-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/one.jpg",
+            "likeNumber": 1200,
+            "likeInfo": "1.2K",
+            "name": "Fixture Uploader One",
+            "profileUrl": "/users/fixture-uploader-one",
+            "videoId": 1000001,
+            "metaDescription": "Fixture shortie one description.",
+            "mediaDefinitions": [
+                {
+                    "format": "hls",
+                    "quality": "720",
+                    "height": 1280,
+                    "width": 720,
+                    "defaultQuality": true,
+                    "videoUrl": "https://cdn.example.test/videos/aa11bb22cc33d/720/hls.m3u8?sig=fixture-a"
+                },
+                {
+                    "format": "hls",
+                    "quality": "1080",
+                    "height": 1920,
+                    "width": 1080,
+                    "defaultQuality": false,
+                    "videoUrl": "https://cdn.example.test/videos/aa11bb22cc33d/1080/hls.m3u8?sig=fixture-b"
+                },
+                {
+                    "format": "mp4",
+                    "quality": "720",
+                    "videoUrl": "https://cdn.example.test/videos/aa11bb22cc33d/720/video.mp4?sig=fixture-c"
+                },
+                {
+                    "format": "hls",
+                    "quality": "720",
+                    "videoUrl": "https://cdn.example.test/videos/aa11bb22cc33d/720-duplicate/hls.m3u8"
+                },
+                {
+                    "format": "hls",
+                    "quality": "bad",
+                    "videoUrl": "https://cdn.example.test/videos/aa11bb22cc33d/bad/hls.m3u8"
+                },
+                {
+                    "format": "hls",
+                    "quality": "480",
+                    "videoUrl": "http://insecure.example.test/videos/aa11bb22cc33d/480/hls.m3u8"
+                }
+            ]
+        }
+    ]);
+</script>
+</body>
+</html>

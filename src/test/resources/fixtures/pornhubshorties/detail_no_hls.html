@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Fixture No HLS - Detail</title>
+</head>
+<body>
+<div id="shorties" class="slider-container" data-token="fixture-token-straight"></div>
+<script>
+    var ddSeed = 111222333, ddOffset = 10;
+    JSON_SHORTIES = insertAfterNthPosition([
+        {
+            "vkey": "nohls12345abc",
+            "videoTitle": "Fixture No HLS",
+            "largePreviewUrl": "https://cdn.example.test/shorties/nohls-large.jpg",
+            "name": "Fixture Uploader No HLS",
+            "mediaDefinitions": [
+                {
+                    "format": "mp4",
+                    "quality": "720",
+                    "videoUrl": "https://cdn.example.test/videos/nohls12345abc/video.mp4"
+                },
+                {
+                    "format": "hls",
+                    "quality": "720",
+                    "videoUrl": "http://insecure.example.test/videos/nohls12345abc/hls.m3u8"
+                }
+            ]
+        }
+    ]);
+</script>
+</body>
+</html>

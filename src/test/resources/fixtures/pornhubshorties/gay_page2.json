@@ -1,0 +1,23 @@
+{
+    "seed": 444555666,
+    "offset": 20,
+    "isEmpty": false,
+    "videos": [
+        {
+            "vkey": "gayp2aa11bb22",
+            "videoTitle": "Fixture Gay Page Two One",
+            "largePreviewUrl": "https://cdn.example.test/shorties/gay-p2-one-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/gay-p2-one.jpg",
+            "name": "Fixture Uploader Gay P2A",
+            "metaDescription": "Fixture gay page two item one."
+        },
+        {
+            "vkey": "gayp2bb22cc33",
+            "videoTitle": "Fixture Gay Page Two Two",
+            "largePreviewUrl": "https://cdn.example.test/shorties/gay-p2-two-large.jpg",
+            "imageUrl": "https://cdn.example.test/shorties/gay-p2-two.jpg",
+            "name": "Fixture Uploader Gay P2B",
+            "metaDescription": "Fixture gay page two item two."
+        }
+    ]
+}
