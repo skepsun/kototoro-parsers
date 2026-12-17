@@ -1,0 +1,67 @@
+{
+  "data": {
+    "broadcasts": {
+      "total": 60,
+      "items": [
+        {
+          "id": "100001",
+          "username": "fixture_public",
+          "country": "US",
+          "sexualOrientation": "straight",
+          "profileImageURL": "https://cdn.cam4.test/profiles/fixture_public.jpg",
+          "preview": {
+            "sourceType": "hls",
+            "src": "https://hls.cam4.test/live/fixture_public/index.m3u8",
+            "poster": "https://cdn.cam4.test/posters/fixture_public.jpg",
+            "orientation": "landscape"
+          },
+          "viewers": 123,
+          "verified": true,
+          "broadcastType": "female",
+          "showType": "PUBLIC_SHOW",
+          "gender": "female",
+          "tags": [
+            {
+              "name": "Milf",
+              "slug": "milf",
+              "i18nKey": "predefinedtags.milf",
+              "i18nValue": ""
+            },
+            {
+              "name": "Big Tits",
+              "slug": "big-tits",
+              "i18nKey": "predefinedtags.bigTits",
+              "i18nValue": "Big Tits"
+            }
+          ]
+        },
+        {
+          "id": "100002",
+          "username": "fixture_private",
+          "country": null,
+          "profileImageURL": null,
+          "preview": null,
+          "viewers": 3,
+          "verified": false,
+          "broadcastType": "female",
+          "showType": "PRIVATE_SHOW",
+          "gender": "female",
+          "tags": []
+        },
+        {
+          "id": "100003",
+          "username": "fixture_nocover",
+          "country": "CA",
+          "profileImageURL": null,
+          "preview": null,
+          "viewers": 7,
+          "verified": false,
+          "broadcastType": "male",
+          "showType": "PUBLIC_SHOW",
+          "gender": "male",
+          "tags": []
+        }
+      ]
+    }
+  }
+}

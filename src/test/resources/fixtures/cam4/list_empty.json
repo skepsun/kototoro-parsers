@@ -1,0 +1,15 @@
+{
+  "data": {
+    "broadcasts": {
+      "total": 0,
+      "items": [
+        {
+          "username": "fixture_should_not_be_returned",
+          "showType": "PUBLIC_SHOW",
+          "gender": "female",
+          "tags": []
+        }
+      ]
+    }
+  }
+}

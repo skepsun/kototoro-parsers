@@ -1,0 +1,99 @@
+{
+  "data": {
+    "broadcasts": {
+      "filterCategories": [
+        {
+          "id": "popular",
+          "name": "Popular",
+          "i18nKey": "directory.directory.popular.filters",
+          "i18nValue": "Popular Filters"
+        },
+        {
+          "id": "language",
+          "name": "Language",
+          "i18nKey": "directory.search.form.language",
+          "i18nValue": "Language"
+        },
+        {
+          "id": "country",
+          "name": "Country",
+          "i18nKey": "profile.profile.country",
+          "i18nValue": "Country"
+        },
+        {
+          "id": "showType",
+          "name": "Show Type",
+          "i18nKey": "profile.profile.showType",
+          "i18nValue": "Show Type"
+        }
+      ],
+      "filters": [
+        {
+          "id": "popular.taiwan",
+          "category": "popular",
+          "i18nKey": "countries.tw",
+          "i18nValue": "Taiwan",
+          "name": "Taiwan",
+          "slug": "taiwan"
+        },
+        {
+          "id": "popular.c2c",
+          "category": "popular",
+          "i18nKey": "predefinedtags.c2c",
+          "i18nValue": "C2C",
+          "name": "C2C",
+          "slug": "c2c"
+        },
+        {
+          "id": "language.english",
+          "category": "language",
+          "i18nKey": "languages.en",
+          "i18nValue": "English",
+          "name": "English",
+          "slug": "english"
+        },
+        {
+          "id": "language.japanese",
+          "category": "language",
+          "i18nKey": "languages.ja",
+          "i18nValue": "Japanese",
+          "name": "Japanese",
+          "slug": "japanese"
+        },
+        {
+          "id": "language.bengali",
+          "category": "language",
+          "i18nKey": "languages.bn",
+          "i18nValue": "Bengali",
+          "name": "Bengali",
+          "slug": "bengali"
+        },
+        {
+          "id": "country.brazil",
+          "category": "country",
+          "i18nKey": "countries.br",
+          "i18nValue": "Brazil",
+          "name": "Brazil",
+          "slug": "brazil"
+        }
+      ],
+      "tags": [
+        {
+          "name": "milf",
+          "slug": "milf",
+          "i18nValue": ""
+        },
+        {
+          "name": "Big Tits",
+          "slug": "big-tits",
+          "i18nValue": "Big Tits"
+        },
+        {
+          "name": "c2c",
+          "slug": "c2c",
+          "i18nValue": "C2C"
+        }
+      ]
+    }
+  }
+}

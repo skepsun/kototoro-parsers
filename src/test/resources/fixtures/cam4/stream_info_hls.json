@@ -1,0 +1,7 @@
+{
+  "abr": false,
+  "useStreamingSaas": true,
+  "canUseCDN": true,
+  "cdnURL": "https://hls.cam4.test/live/fixture_public/index.m3u8",
+  "edgeURL": "https://edge.cam4.test/live/fixture_public/index.m3u8"
+}

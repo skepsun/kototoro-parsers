@@ -1,0 +1,12 @@
+{
+  "data": {
+    "search": {
+      "id": "search",
+      "live": {
+        "id": "live",
+        "nextCursor": null,
+        "items": []
+      }
+    }
+  }
+}

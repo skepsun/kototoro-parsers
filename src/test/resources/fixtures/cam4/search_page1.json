@@ -1,0 +1,43 @@
+{
+  "data": {
+    "search": {
+      "id": "search",
+      "live": {
+        "id": "live",
+        "nextCursor": "cursor_page_2",
+        "items": [
+          {
+            "userId": "200001",
+            "username": "fixture_search_public",
+            "gender": "female",
+            "country": "US",
+            "orientation": "straight",
+            "type": "female",
+            "showType": "PUBLIC_SHOW",
+            "profileImageURL": "https://cdn.cam4.test/profiles/fixture_search_public.jpg",
+            "preview": {
+              "poster": "https://cdn.cam4.test/posters/fixture_search_public.jpg"
+            },
+            "tags": [
+              {
+                "name": "Milf",
+                "slug": "milf",
+                "i18nKey": "predefinedtags.milf",
+                "i18nValue": ""
+              }
+            ]
+          },
+          {
+            "userId": "200002",
+            "username": "fixture_search_private",
+            "gender": "female",
+            "showType": "PRIVATE_SHOW",
+            "profileImageURL": null,
+            "preview": null,
+            "tags": []
+          }
+        ]
+      }
+    }
+  }
+}

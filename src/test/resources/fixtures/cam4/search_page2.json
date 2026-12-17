@@ -1,0 +1,22 @@
+{
+  "data": {
+    "search": {
+      "id": "search",
+      "live": {
+        "id": "live",
+        "nextCursor": null,
+        "items": [
+          {
+            "userId": "200003",
+            "username": "fixture_search_public2",
+            "gender": "male",
+            "showType": "PUBLIC_SHOW",
+            "profileImageURL": "https://cdn.cam4.test/profiles/fixture_search_public2.jpg",
+            "preview": null,
+            "tags": []
+          }
+        ]
+      }
+    }
+  }
+}

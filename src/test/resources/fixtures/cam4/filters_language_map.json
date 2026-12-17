@@ -1,0 +1,25 @@
+{
+  "data": {
+    "broadcasts": {
+      "filterCategories": [
+        {
+          "id": "language",
+          "name": "Language",
+          "i18nKey": "filters.language",
+          "i18nValue": "Language"
+        }
+      ],
+      "filters": [
+        {
+          "id": "language.zh",
+          "category": "language",
+          "i18nKey": "languages.zh",
+          "i18nValue": "Chinese",
+          "name": "Chinese",
+          "slug": "mandarin"
+        }
+      ],
+      "tags": []
+    }
+  }
+}

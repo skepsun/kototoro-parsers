@@ -1,0 +1,20 @@
+{
+  "data": {
+    "broadcasts": {
+      "total": 120,
+      "items": [
+        {
+          "id": "100004",
+          "username": "fixture_page2",
+          "profileImageURL": null,
+          "preview": {
+            "poster": "https://cdn.cam4.test/posters/fixture_page2.jpg"
+          },
+          "showType": "PUBLIC_SHOW",
+          "gender": "couple",
+          "tags": []
+        }
+      ]
+    }
+  }
+}

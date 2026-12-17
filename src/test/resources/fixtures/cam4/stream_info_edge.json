@@ -1,0 +1,5 @@
+{
+  "abr": false,
+  "cdnURL": "webrtc://webrtc.cam4.test/live/fixture_edge",
+  "edgeURL": "https://hls.cam4.test/live/fixture_edge/index.m3u8"
+}
