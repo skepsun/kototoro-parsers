@@ -1,0 +1,24 @@
+{
+  "content": {
+    "moreItemAvailable": false,
+    "nextQuery": "",
+    "performerList": [
+      {
+        "id": 1007,
+        "profileImg": "https://img.xlovecam.test/models/1007.webp",
+        "nickname": "CinderTest",
+        "love": 2,
+        "rating": 4,
+        "hlsPlaylist": "https://hls.xlovecam.test/live/cindertest/playlist.m3u8",
+        "liveG2": false,
+        "showType": 1
+      },
+      {
+        "id": 1008,
+        "nickname": "HiddenPrivate",
+        "showType": 2,
+        "profileImg": "https://img.xlovecam.test/models/1008.webp"
+      }
+    ]
+  }
+}

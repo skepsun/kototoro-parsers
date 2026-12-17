@@ -1,0 +1,71 @@
+{
+  "content": {
+    "moreItemAvailable": true,
+    "nextQuery": "x-req=1&x-off-s=100",
+    "performerList": [
+      {
+        "id": 1001,
+        "profileImgId": 11,
+        "profileImg": "https://img.xlovecam.test/models/1001.webp",
+        "nickname": "AuroraTest",
+        "love": 10,
+        "rating": 4.5,
+        "hlsPlaylist": "https://hls.xlovecam.test/live/auroratest/playlist.m3u8",
+        "liveG2": false,
+        "hlsPlaylistSafe": "https://hls.xlovecam.test/live/auroratest/playlist.m3u8",
+        "liveImg": "https://img.xlovecam.test/live/auroratest.webp",
+        "showType": 1,
+        "toyConnected": false,
+        "profileImgAlt": "Synthetic Aurora",
+        "isNew": true,
+        "justChatting": false
+      },
+      {
+        "id": 1002,
+        "profileImgId": 12,
+        "nickname": "BeaconTest",
+        "love": 0,
+        "rating": 0,
+        "hlsPlaylist": "https://hls.xlovecam.test/live/beacontest/playlist.m3u8",
+        "liveG2": false,
+        "liveImg": "https://img.xlovecam.test/live/beacontest.webp",
+        "showType": 1,
+        "toyConnected": false
+      },
+      {
+        "id": 1003,
+        "profileImg": "https://img.xlovecam.test/models/1003.webp",
+        "nickname": "PrivateRoom",
+        "love": 1,
+        "rating": 5,
+        "showType": 2,
+        "liveImg": "https://img.xlovecam.test/live/privateroom.webp"
+      },
+      {
+        "id": 1004,
+        "profileImg": "https://img.xlovecam.test/models/1004.webp",
+        "nickname": "OfflineRoom",
+        "love": 0,
+        "rating": 4,
+        "showType": 3,
+        "hlsPlaylist": "https://hls.xlovecam.test/live/stale/playlist.m3u8"
+      },
+      {
+        "id": 1005,
+        "profileImg": "https://img.xlovecam.test/models/1005.webp",
+        "nickname": "NoStream",
+        "rating": 4.1,
+        "hlsPlaylist": "",
+        "showType": 1
+      },
+      {
+        "id": 1006,
+        "profileImg": "not-a-url",
+        "nickname": "PlainModel",
+        "rating": 3,
+        "hlsPlaylist": "https://hls.xlovecam.test/live/plainmodel/playlist.m3u8",
+        "showType": 1
+      }
+    ]
+  }
+}

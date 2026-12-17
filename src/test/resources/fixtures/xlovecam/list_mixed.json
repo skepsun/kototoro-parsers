@@ -1,0 +1,35 @@
+{
+  "content": {
+    "moreItemAvailable": false,
+    "performerList": [
+      {
+        "id": 4001,
+        "profileImg": "https://img.xlovecam.test/models/4001.webp",
+        "nickname": "MixedPublic",
+        "rating": 4,
+        "hlsPlaylist": "https://hls.xlovecam.test/live/mixedpublic/playlist.m3u8",
+        "showType": 1
+      },
+      {
+        "id": 4002,
+        "profileImg": "https://img.xlovecam.test/models/4002.webp",
+        "nickname": "MixedPrivate",
+        "rating": 5,
+        "hlsPlaylist": "https://hls.xlovecam.test/private/mixed/playlist.m3u8",
+        "showType": 2
+      },
+      {
+        "id": 4003,
+        "profileImg": "https://img.xlovecam.test/models/4003.webp",
+        "nickname": "MixedOffline",
+        "hlsPlaylist": "https://hls.xlovecam.test/offline/mixed/playlist.m3u8",
+        "showType": 3
+      },
+      {
+        "id": 4004,
+        "nickname": "MixedMissingStream",
+        "showType": 1
+      }
+    ]
+  }
+}

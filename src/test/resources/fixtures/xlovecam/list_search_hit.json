@@ -1,0 +1,27 @@
+{
+  "content": {
+    "moreItemAvailable": false,
+    "performerList": [
+      {
+        "id": 1001,
+        "profileImg": "https://img.xlovecam.test/models/1001.webp",
+        "nickname": "AuroraTest",
+        "rating": 4.5,
+        "hlsPlaylist": "https://hls.xlovecam.test/live/auroratest/playlist.m3u8",
+        "showType": 1
+      },
+      {
+        "id": 6001,
+        "profileImg": "https://img.xlovecam.test/models/6001.webp",
+        "nickname": "AuroraPrivate",
+        "showType": 2
+      },
+      {
+        "id": 6002,
+        "profileImg": "https://img.xlovecam.test/models/6002.webp",
+        "nickname": "AuroraOffline",
+        "showType": 3
+      }
+    ]
+  }
+}
