@@ -1,0 +1,5 @@
+[
+  {"tid":"900090","rootid":"0","uptid":"0","uid":"1004","username":"作者丁","subject":"【测试玄幻故事】作者：丁作者<span class='list-type-show'>『玄幻』</span>","dateline":"12/13/26","size":"700","country":"原创","type":"玄幻"},
+  {"tid":"900089","rootid":"900090","uptid":"900090","uid":"1005","username":"读者丙","subject":"占位回复","dateline":"12/13/26","size":"30","country":"","type":"玄幻"},
+  {"tid":"900088","rootid":"0","uptid":"0","uid":"1005","username":"作者戊","subject":"【测试异国故事】作者：戊作者<span class='list-type-show'>『异国』</span>","dateline":"12/12/26","size":"600","country":"未知","type":"异国"}
+]
