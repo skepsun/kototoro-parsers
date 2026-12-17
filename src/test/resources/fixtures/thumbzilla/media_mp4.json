@@ -1,0 +1,10 @@
+[
+    {"defaultQuality": false, "format": "mp4", "quality": "480", "videoUrl": "https://cdn.example/videos/480.mp4?hash=abc"},
+    {"defaultQuality": true, "format": "mp4", "quality": "720", "videoUrl": "https://cdn.example/videos/720.mp4?hash=def"},
+    {"defaultQuality": false, "format": "mp4", "quality": "1080", "videoUrl": "https://cdn.example/videos/1080.mp4?hash=ghi"},
+    {"defaultQuality": false, "format": "mp4", "quality": "720", "videoUrl": "https://cdn.example/videos/720-duplicate.mp4?hash=dup"},
+    {"defaultQuality": false, "format": "hls", "quality": "1080", "videoUrl": "https://cdn.example/videos/ignored.m3u8"},
+    {"defaultQuality": false, "format": "mp4", "quality": "bad", "videoUrl": "https://cdn.example/videos/bad.mp4"},
+    {"defaultQuality": false, "format": "mp4", "quality": "360", "videoUrl": "http://cdn.example/videos/insecure.mp4"},
+    "not-an-object"
+]
