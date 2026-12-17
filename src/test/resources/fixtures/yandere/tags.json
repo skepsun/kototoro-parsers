@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1001,
+    "name": "sample_tag",
+    "count": 1000,
+    "type": 0,
+    "ambiguous": false
+  },
+  {
+    "id": 1002,
+    "name": "sample_character",
+    "count": 900,
+    "type": 1,
+    "ambiguous": false
+  },
+  {
+    "id": 1003,
+    "name": "sample_series",
+    "count": 800,
+    "type": 3,
+    "ambiguous": false
+  },
+  {
+    "id": 1004,
+    "name": "sample_other",
+    "count": 700,
+    "type": 0,
+    "ambiguous": true
+  }
+]
