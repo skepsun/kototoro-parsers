@@ -1,0 +1,38 @@
+{
+ "result": 1,
+ "data": {
+  "title_no": 100000001,
+  "title": "舞蹈示例 A",
+  "writer_nick": "BJ示例",
+  "flag": "SUCCEED",
+  "file_type": "REVIEW",
+  "vod_category": "00130000",
+  "grade": 0,
+  "hash_tags": [
+   "여캠",
+   "섹시댄스",
+   "햄찡",
+   "C++"
+  ],
+  "thumb": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000001_r",
+  "view_cnt": 24821,
+  "total_file_duration": 431930,
+  "write_tm": "2026-11-23 00:07:27 ~ 2026-11-23 00:14:39",
+  "is_public": 1,
+  "sub_upload_type": "",
+  "is_paid": false,
+  "is_ppv": false,
+  "adult_status": "pass",
+  "code": 0,
+  "files": [
+   {
+    "idx": 912,
+    "hide": "N",
+    "duration": 431930,
+    "file_order": 12,
+    "file": "https://vod-archive-global-cdn-z02.sooplive.co.kr/spkt/vod/20261122/579/1/REGL_20261122_AAAA_1_12.smil/manifest.m3u8?rp=p03&ut=1795360479",
+    "file_info_key": "20261122_AAAA_1_12"
+   }
+  ]
+ }
+}

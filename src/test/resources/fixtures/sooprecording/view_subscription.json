@@ -1,0 +1,26 @@
+{
+ "result": 1,
+ "data": {
+  "title_no": 100000004,
+  "title": "订阅专享",
+  "writer_nick": "BJ示例",
+  "flag": "SUCCEED",
+  "file_type": "REVIEW",
+  "vod_category": "00130000",
+  "grade": 0,
+  "hash_tags": [
+   "섹시댄스"
+  ],
+  "thumb": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000004_r",
+  "view_cnt": 24821,
+  "total_file_duration": 431930,
+  "write_tm": "2026-11-23 00:07:27 ~ 2026-11-23 00:14:39",
+  "is_public": 1,
+  "sub_upload_type": "all_board",
+  "is_paid": false,
+  "is_ppv": false,
+  "adult_status": "pass",
+  "code": 0,
+  "files": []
+ }
+}

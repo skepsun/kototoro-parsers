@@ -1,0 +1,203 @@
+{
+ "RESULT": 1,
+ "TOTAL_CNT": 541,
+ "HAS_MORE_LIST": true,
+ "t": "json",
+ "charset": "UTF-8",
+ "DATA": [
+  {
+   "title_no": "100000001",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "舞蹈示例 A",
+   "hash_tags": [
+    "여캠",
+    "섹시댄스",
+    "햄찡"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000001_r"
+  },
+  {
+   "title_no": "100000002",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "舞蹈示例 B（主播标签组合）",
+   "hash_tags": [
+    "신입여캠",
+    "섹시",
+    "댄스"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "2:36",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000002_r"
+  },
+  {
+   "title_no": "100000003",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "19",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "年龄限制",
+   "hash_tags": [
+    "섹시댄스"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000003_r"
+  },
+  {
+   "title_no": "100000004",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_SUBSCRIPTION",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "订阅专享",
+   "hash_tags": [
+    "섹시댄스"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000004_r"
+  },
+  {
+   "title_no": "100000005",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": true,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "付费",
+   "hash_tags": [
+    "섹시댄스"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000005_r"
+  },
+  {
+   "title_no": "100000006",
+   "file_type": "REVIEW",
+   "vod_category": "00040017",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "其他分类",
+   "hash_tags": [
+    "섹시댄스"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000006_r"
+  },
+  {
+   "title_no": "100000007",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "无焦点标签",
+   "hash_tags": [
+    "여캠",
+    "소통"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000007_r"
+  },
+  {
+   "title_no": "100000008",
+   "file_type": "CATCH",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "非录播类型",
+   "hash_tags": [
+    "섹시댄스"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000008_r"
+  },
+  {
+   "title_no": "100000009",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "仅主播标签缺少舞蹈",
+   "hash_tags": [
+    "여캠",
+    "섹시"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000009_r"
+  }
+ ],
+ "RELATED_DATA": {
+  "VOD": [],
+  "BJ": []
+ },
+ "LATEST_DATA": [],
+ "RECOMMEND_DATA": [],
+ "CATCH_DATA": [],
+ "CATCH_STORY_DATA": []
+}

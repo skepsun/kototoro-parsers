@@ -1,0 +1,38 @@
+{
+ "RESULT": 1,
+ "TOTAL_CNT": 541,
+ "HAS_MORE_LIST": false,
+ "t": "json",
+ "charset": "UTF-8",
+ "DATA": [
+  {
+   "title_no": "100000001",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "舞蹈示例 A（重复）",
+   "hash_tags": [
+    "여캠",
+    "섹시댄스"
+   ],
+   "user_nick": "BJ示例",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000001_r"
+  }
+ ],
+ "RELATED_DATA": {
+  "VOD": [],
+  "BJ": []
+ },
+ "LATEST_DATA": [],
+ "RECOMMEND_DATA": [],
+ "CATCH_DATA": [],
+ "CATCH_STORY_DATA": []
+}

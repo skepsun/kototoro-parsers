@@ -1,0 +1,61 @@
+{
+ "result": 1,
+ "data": {
+  "title_no": 100000002,
+  "title": "舞蹈示例 B",
+  "writer_nick": "BJ示例",
+  "flag": "SUCCEED",
+  "file_type": "REVIEW",
+  "vod_category": "00130000",
+  "grade": 0,
+  "hash_tags": [
+   "신입여캠",
+   "섹시",
+   "댄스"
+  ],
+  "thumb": "https://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000002_r",
+  "view_cnt": 24821,
+  "total_file_duration": 431930,
+  "write_tm": "2026-11-23 00:07:27 ~ 2026-11-23 00:14:39",
+  "is_public": 1,
+  "sub_upload_type": "",
+  "is_paid": false,
+  "is_ppv": false,
+  "adult_status": "pass",
+  "code": 0,
+  "files": [
+   {
+    "idx": 914,
+    "hide": "N",
+    "duration": 431930,
+    "file_order": 14,
+    "file": "https://vod-archive-global-cdn-z02.sooplive.co.kr/spkt/vod/20261122/579/2/REGL_20261122_BBBB_2_14.smil/manifest.m3u8?rp=p03&ut=1795360479",
+    "file_info_key": "20261122_BBBB_2_14"
+   },
+   {
+    "idx": 912,
+    "hide": "N",
+    "duration": 431930,
+    "file_order": 12,
+    "file": "https://vod-archive-global-cdn-z02.sooplive.co.kr/spkt/vod/20261122/579/2/REGL_20261122_BBBB_2_12.smil/manifest.m3u8?rp=p03&ut=1795360479",
+    "file_info_key": "20261122_BBBB_2_12"
+   },
+   {
+    "idx": 913,
+    "hide": "N",
+    "duration": 431930,
+    "file_order": 13,
+    "file": "https://vod-archive-global-cdn-z02.sooplive.co.kr/spkt/vod/20261122/579/2/REGL_20261122_BBBB_2_13.smil/manifest.m3u8?rp=p03&ut=1795360479",
+    "file_info_key": "20261122_BBBB_2_13"
+   },
+   {
+    "idx": 915,
+    "hide": "Y",
+    "duration": 431930,
+    "file_order": 15,
+    "file": "https://vod-archive-global-cdn-z02.sooplive.co.kr/spkt/vod/20261122/579/2/REGL_20261122_BBBB_2_15.smil/manifest.m3u8?rp=p03&ut=1795360479",
+    "file_info_key": "20261122_BBBB_2_15"
+   }
+  ]
+ }
+}

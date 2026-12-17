@@ -1,0 +1,17 @@
+{
+ "RESULT": 1,
+ "TOTAL_CNT": 0,
+ "HAS_MORE_LIST": false,
+ "FILETYPE_CNT": null,
+ "t": "json",
+ "charset": "UTF-8",
+ "DATA": [],
+ "RELATED_DATA": {
+  "VOD": [],
+  "BJ": []
+ },
+ "LATEST_DATA": [],
+ "RECOMMEND_DATA": [],
+ "CATCH_DATA": [],
+ "CATCH_STORY_DATA": []
+}

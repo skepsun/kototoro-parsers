@@ -1,0 +1,38 @@
+{
+ "RESULT": 1,
+ "TOTAL_CNT": 541,
+ "HAS_MORE_LIST": true,
+ "t": "json",
+ "charset": "UTF-8",
+ "DATA": [
+  {
+   "title_no": "100000010",
+   "file_type": "REVIEW",
+   "vod_category": "00130000",
+   "grade": "0",
+   "auth": "OPEN_ALL",
+   "ppv": false,
+   "ppv_yn": "N",
+   "fan_flag": 0,
+   "subs_flag": 0,
+   "title": "比基尼示例 C",
+   "hash_tags": [
+    "비키니",
+    "여캠"
+   ],
+   "user_nick": "BJ示例2",
+   "duration": "14:39",
+   "view_cnt": "24821",
+   "reg_date": "2026-11-23 00:14:39",
+   "thumbnail_path": "http://videoimg.sooplive.com/php/SnapshotLoad.php?rowKey=sample_100000010_r"
+  }
+ ],
+ "RELATED_DATA": {
+  "VOD": [],
+  "BJ": []
+ },
+ "LATEST_DATA": [],
+ "RECOMMEND_DATA": [],
+ "CATCH_DATA": [],
+ "CATCH_STORY_DATA": []
+}
