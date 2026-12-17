@@ -1,0 +1,15 @@
+{
+  "status": "Success",
+  "message": "",
+  "data": {
+    "user_hash": "user_private",
+    "type": "private",
+    "isLive": true,
+    "playback_url": "https://cdn.sinparty.test/hls/user_private/master.m3u8",
+    "prices": [
+      {
+        "amount": 100
+      }
+    ]
+  }
+}

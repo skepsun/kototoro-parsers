@@ -1,0 +1,12 @@
+{
+  "status": "Success",
+  "message": "",
+  "data": {
+    "user_hash": "user_offline",
+    "details": "Offline room.",
+    "type": "public",
+    "isLive": false,
+    "playback_url": null,
+    "prices": []
+  }
+}

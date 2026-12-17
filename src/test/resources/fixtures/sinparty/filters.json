@@ -1,0 +1,33 @@
+{
+  "status": "Success",
+  "message": "Content Found",
+  "data": {
+    "filters": {
+      "age": ["18-19", "20-29"],
+      "category": {
+        "girls": ["anal", "latina"],
+        "guys": ["anal", "bbc"],
+        "trans": ["latina"]
+      },
+      "tag": ["big-ass", "dance"],
+      "build": {
+        "girls": ["athletic", "bbw"],
+        "guys": ["bigboy"],
+        "trans": []
+      },
+      "bodyhair": {
+        "girls": ["moderatehair", "shavedtrimmed"],
+        "guys": [],
+        "trans": []
+      },
+      "cupsize": {
+        "girls": ["a", "dd/e", "k_cup_plus"],
+        "guys": [],
+        "trans": []
+      },
+      "feature": ["partychat", "voip"],
+      "language": ["en", "de"]
+    },
+    "countries": {}
+  }
+}

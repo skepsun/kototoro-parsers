@@ -1,0 +1,23 @@
+{
+  "status": "Success",
+  "message": "",
+  "data": {
+    "total": 4,
+    "items": [
+      {
+        "model_id": 10005,
+        "slug": "page-two-ignored",
+        "user_id": 20005,
+        "model_hash": "model_test_5",
+        "creator_user_hash": "user_page2",
+        "title": "Page Two Ignored",
+        "live_url": "/page-two-ignored",
+        "poster_set_template": "https://img.sinparty.test/models/10005/model_test_5-w{size}.webp",
+        "topic": "This item must be ignored because page 2 is beyond totalPages.",
+        "categories": ["latina"],
+        "type": "public",
+        "live_status": true
+      }
+    ]
+  }
+}

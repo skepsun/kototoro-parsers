@@ -1,0 +1,18 @@
+{
+  "status": "Success",
+  "message": "",
+  "data": {
+    "id": 50001,
+    "user_id": 20001,
+    "user_hash": "user_public_1",
+    "stream_id": 50001,
+    "details": "Synthetic room bio for public stream.",
+    "type": "public",
+    "isLive": true,
+    "playback_url": "https://cdn.sinparty.test/hls/user_public_1/master.m3u8",
+    "thumbnail_url": "https://img.sinparty.test/rooms/user_public_1.webp",
+    "snapshot": "https://img.sinparty.test/rooms/user_public_1_snapshot.webp",
+    "viewers": 123,
+    "live_url": "/aurora-test"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "Success",
+  "message": "",
+  "data": {
+    "user_hash": "user_invalid",
+    "type": "public",
+    "isLive": true,
+    "playback_url": "not-a-url",
+    "details": "Invalid playback room."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "status": "Success",
+  "message": "",
+  "data": {
+    "total": 4,
+    "items": [
+      {
+        "model_id": 10001,
+        "slug": "aurora-test",
+        "user_id": 20001,
+        "model_hash": "model_test_1",
+        "creator_user_hash": "user_public_1",
+        "title": "Aurora Test",
+        "live_url": "/aurora-test",
+        "poster_set_template": "https://img.sinparty.test/models/10001/model_test_1-w{size}.webp",
+        "age": 25,
+        "country": "ES",
+        "topic": "Synthetic topic for public room.",
+        "categories": ["latina", "anal"],
+        "tags": "synthetic, demo",
+        "online_hours": "1.2",
+        "viewers": 123,
+        "type": "public",
+        "live_status": true,
+        "is_new": false,
+        "is_vip": false,
+        "is_joinable": true
+      },
+      {
+        "model_id": 10002,
+        "slug": "beacon-test",
+        "user_id": 20002,
+        "model_hash": "model_test_2",
+        "creator_user_hash": "user_public_2",
+        "title": "Beacon Test",
+        "live_url": "/beacon-test",
+        "poster_set_template": "https://img.sinparty.test/models/10002/model_test_2-w{size}.webp",
+        "age": 28,
+        "country": "DE",
+        "topic": "Second synthetic public room.",
+        "categories": ["latina"],
+        "tags": "demo",
+        "online_hours": "2.4",
+        "viewers": 42,
+        "type": "public",
+        "live_status": true,
+        "is_new": false,
+        "is_vip": true,
+        "is_joinable": true
+      },
+      {
+        "model_id": 10003,
+        "slug": "private-test",
+        "user_id": 20003,
+        "model_hash": "model_test_3",
+        "creator_user_hash": "user_private",
+        "title": "Private Test",
+        "live_url": "/private-test",
+        "poster_set_template": "https://img.sinparty.test/models/10003/model_test_3-w{size}.webp",
+        "topic": "Private room should be filtered out.",
+        "categories": ["latina"],
+        "type": "private",
+        "live_status": true
+      },
+      {
+        "model_id": 10004,
+        "slug": "offline-test",
+        "user_id": 20004,
+        "model_hash": "model_test_4",
+        "creator_user_hash": "user_offline",
+        "title": "Offline Test",
+        "live_url": "/offline-test",
+        "poster_set_template": "https://img.sinparty.test/models/10004/model_test_4-w{size}.webp",
+        "topic": "Offline room should be filtered out.",
+        "categories": ["latina"],
+        "type": "public",
+        "live_status": false
+      }
+    ]
+  }
+}
