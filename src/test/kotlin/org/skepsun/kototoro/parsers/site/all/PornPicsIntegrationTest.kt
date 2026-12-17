@@ -35,10 +35,16 @@ internal class PornPicsIntegrationTest {
 
         val filterOptions = parser.getFilterOptions()
         assertTrue(filterOptions.availableTags.isNotEmpty(), "PornPics 筛选项为空")
+        assertTrue(
+            filterOptions.availableTags.size in 1..150,
+            "PornPics 筛选项应保持轻量，实际数量: ${filterOptions.availableTags.size}",
+        )
         val categories = filterOptions.tagGroups.firstOrNull { it.title == "Categories" }?.tags.orEmpty()
         val tags = filterOptions.tagGroups.firstOrNull { it.title == "Tags" }?.tags.orEmpty()
         assertTrue(categories.isNotEmpty(), "PornPics 分类筛选项为空")
+        assertTrue(categories.size <= 96, "PornPics 分类筛选项过多: ${categories.size}")
         assertTrue(tags.isNotEmpty(), "PornPics 标签筛选项为空")
+        assertTrue(tags.size <= 24, "PornPics 标签筛选项过多: ${tags.size}")
         assertEquals(setOf(ContentRating.ADULT), filterOptions.availableContentRating)
         assertEquals(setOf(ContentType.IMAGE_SET), filterOptions.availableContentTypes)
 

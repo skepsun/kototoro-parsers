@@ -29,7 +29,7 @@ internal class PornPicsTest {
     private val domain = "www.pornpics.com"
     private val base = "https://$domain"
     private val jsonType = "application/json; charset=utf-8"
-    private val tagsUrl = "$base/tags/"
+    private val homeUrl = "$base/"
     private val detailUrl = "$base/galleries/sample-gallery-1001/"
     private val detailNoImagesUrl = "$base/galleries/no-images-4001/"
 
@@ -66,7 +66,7 @@ internal class PornPicsTest {
 
     private fun baseFixtures(): LinkedHashMap<String, String> {
         val fixtures = linkedMapOf<String, String>()
-        fixtures[tagsUrl] = "pornpics/tags.html"
+        fixtures[homeUrl] = "pornpics/categories.html"
         for (order in listOf(
             SortOrder.POPULARITY,
             SortOrder.NEWEST,
@@ -187,6 +187,7 @@ internal class PornPicsTest {
         val parser = PornPics(ctx)
 
         val options = parser.getFilterOptions()
+        assertTrue(options.availableTags.size in 1..120)
         assertEquals(
             listOf("category:sample-category", "category:test-category", "tag:sample-tag", "tag:test-tag"),
             options.availableTags.map { it.key },
@@ -211,10 +212,58 @@ internal class PornPicsTest {
         assertTrue(options.availableStates.isEmpty())
         assertTrue(options.availableDemographics.isEmpty())
         assertTrue(options.availableLocales.isEmpty())
-        assertEquals(listOf(tagsUrl), ctx.requests)
+        assertEquals(listOf(homeUrl), ctx.requests)
 
         assertEquals(options.availableTags, parser.getFilterOptions().availableTags)
-        assertEquals(listOf(tagsUrl), ctx.requests)
+        assertEquals(listOf(homeUrl), ctx.requests)
+    }
+
+    @Test
+    fun `filter options cap categories and tags on large home tile lists`() = runBlocking {
+        val html = buildString {
+            append("<!DOCTYPE html><html><body><ul id=\"tiles\">")
+            repeat(180) { index ->
+                append("<li class=\"thumbwook\"><a class=\"rel-link\" href=\"/category-$index/\">")
+                append("<span class=\"h2\">Category $index</span></a></li>")
+            }
+            repeat(40) { index ->
+                append("<li class=\"thumbwook\"><a class=\"rel-link\" href=\"/tags/tag-$index/\">")
+                append("<span class=\"h2\">Tag $index</span></a></li>")
+            }
+            append("</ul></body></html>")
+        }
+        val ctx = context(transformBody = { _, _ -> html })
+        val parser = PornPics(ctx)
+
+        val options = parser.getFilterOptions()
+        val categories = options.tagGroups.first { it.title == "Categories" }.tags
+        val tags = options.tagGroups.first { it.title == "Tags" }.tags
+
+        assertEquals(96, categories.size)
+        assertEquals(24, tags.size)
+        assertEquals(120, options.availableTags.size)
+        assertTrue(options.availableTags.size in 1..120)
+        assertEquals("category:category-0", categories.first().key)
+        assertEquals("tag:tag-0", tags.first().key)
+        assertEquals(listOf(homeUrl), ctx.requests)
+    }
+
+    @Test
+    fun `filter options cache is scoped per domain`() = runBlocking {
+        val mirror = "mirror.example"
+        val ctx = context(extra = mapOf("https://$mirror/" to "pornpics/categories.html"))
+        val parser = PornPics(ctx)
+
+        val first = parser.getFilterOptions()
+        assertEquals(listOf(homeUrl), ctx.requests)
+        assertEquals(first.availableTags, parser.getFilterOptions().availableTags)
+        assertEquals(listOf(homeUrl), ctx.requests)
+
+        (parser.config as SourceConfigMock).set(parser.configKeyDomain, mirror)
+        val mirrored = parser.getFilterOptions()
+        assertEquals(listOf(homeUrl, "https://$mirror/"), ctx.requests)
+        assertEquals(first.availableTags.map { it.key }, mirrored.availableTags.map { it.key })
+        assertTrue(mirrored.availableTags.all { it.source == parser.source })
     }
 
     @Test
@@ -320,6 +369,43 @@ internal class PornPicsTest {
                 searchUrl("sample hit", 20),
             ),
             ctx.requests,
+        )
+    }
+
+    @Test
+    fun `search desc trailing gallery id is stripped only when it matches gid`() = runBlocking {
+        val url = searchUrl("edge")
+        val body = """
+            [
+              {
+                "g_url": "https://www.pornpics.com/galleries/alpha-title-18500867/",
+                "desc": "Alpha title 18500867",
+                "gid": "18500867"
+              },
+              {
+                "g_url": "https://www.pornpics.com/galleries/beta-year-3002/",
+                "desc": "Beta released in 2024",
+                "gid": "3002"
+              },
+              {
+                "g_url": "https://www.pornpics.com/galleries/gamma-title-3003/",
+                "desc": "Gamma title 3003   ",
+                "gid": "3003"
+              }
+            ]
+        """.trimIndent()
+        val ctx = OfflineContentLoaderContext(
+            fixtures = mapOf(url to "pornpics/list_empty.json"),
+            responseTypes = mapOf(url to jsonType),
+            transformBody = { _, _ -> body },
+        )
+        val parser = PornPics(ctx)
+
+        val result = parser.getListPage(1, SortOrder.POPULARITY, ContentListFilter(query = "edge"))
+
+        assertEquals(
+            listOf("Alpha title", "Beta released in 2024", "Gamma title"),
+            result.map { it.title },
         )
     }
 

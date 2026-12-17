@@ -1,5 +1,7 @@
 package org.skepsun.kototoro.parsers.site.all
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
@@ -45,8 +47,10 @@ import java.util.Locale
  *   `/likes/` 本周最多赞（POPULARITY_WEEK）、`/views/month/` 本月最多浏览（POPULARITY_MONTH）、
  *   `/comments/all-time/` 历史最多评论（POPULARITY_YEAR）。站点没有与后三种完全等价的枚举，
  *   按热度周期语义取最接近的 `POPULARITY_*` 映射，并在 [availableSortOrders] 中如实暴露。
- * - 筛选/标签：`getFilterOptions()` 从 `/tags/` 动态解析分类（`/slug/`）与标签（`/tags/slug/`），
- *   并以 `category:{slug}`、`tag:{slug}`、`channel:{slug}`、`model:{slug}` 作为稳定 key。
+ * - 筛选/标签：`getFilterOptions()` 从首页 `#tiles` 的轻量导航/热门分类区解析核心分类（`/slug/`）
+ *   与少量热门标签（`/tags/slug/`），分类和标签各自限量、合计不超过 120 项，避免抓取体积巨大且
+ *   含数千标签的 `/tags/` 全站字母表页拖慢客户端。筛选项按域名缓存并用 Mutex 防并发重复请求；
+ *   以 `category:{slug}`、`tag:{slug}`、`channel:{slug}`、`model:{slug}` 作为稳定 key。
  *   分类/标签页首屏为 HTML、第二页起为 `?offset=..&limit=20` JSON chunk；频道与模特详情链接
  *   使用站点服务端搜索 API（`/search/srch.php`）按名称查询。站点一次只支持一个分类/标签，
  *   不支持多标签、排除标签或搜索与筛选组合。
@@ -91,8 +95,10 @@ internal class PornPics(context: ContentLoaderContext) :
             isOriginalLocaleSupported = false,
         )
 
+    private val filterOptionsMutex = Mutex()
+
     @Volatile
-    private var cachedFilterOptions: ContentListFilterOptions? = null
+    private var cachedFilterOptions: FilterOptionsCache? = null
 
     override fun onCreateConfig(keys: MutableCollection<ConfigKey<*>>) {
         super.onCreateConfig(keys)
@@ -106,12 +112,22 @@ internal class PornPics(context: ContentLoaderContext) :
         .build()
 
     override suspend fun getFilterOptions(): ContentListFilterOptions {
-        cachedFilterOptions?.let { return it }
-        val url = "https://$domain/tags/"
+        val currentDomain = domain
+        cachedFilterOptions?.takeIf { it.domain == currentDomain }?.let { return it.options }
+        return filterOptionsMutex.withLock {
+            cachedFilterOptions?.takeIf { it.domain == currentDomain }?.let { return@withLock it.options }
+            val options = loadFilterOptions(currentDomain)
+            cachedFilterOptions = FilterOptionsCache(currentDomain, options)
+            options
+        }
+    }
+
+    private suspend fun loadFilterOptions(domain: String): ContentListFilterOptions {
+        val url = "https://$domain/"
         val doc = fetchDocument(url)
         val categories = LinkedHashSet<ContentTag>()
         val tags = LinkedHashSet<ContentTag>()
-        for (anchor in doc.select("#main-list .list-item > a[href]")) {
+        for (anchor in doc.select("#tiles a.rel-link[href]")) {
             val href = anchor.attr("href").trim()
             val title = anchor.text().trim().ifEmpty { anchor.attr("title").trim() }
             if (href.isEmpty() || title.isEmpty()) {
@@ -120,12 +136,18 @@ internal class PornPics(context: ContentLoaderContext) :
             val path = localPath(href)
             val tagMatch = path?.let { TAG_PATH_REGEX.find(it) }
             if (tagMatch != null) {
+                if (tags.size >= MAX_FILTER_TAGS) {
+                    continue
+                }
                 val slug = tagMatch.groupValues[1]
                 tags.add(ContentTag(title, "tag:$slug", source))
                 continue
             }
             val categoryMatch = path?.let { CATEGORY_PATH_REGEX.find(it) }
             if (categoryMatch != null && categoryMatch.groupValues[1] != "tags") {
+                if (categories.size >= MAX_FILTER_CATEGORIES) {
+                    continue
+                }
                 val slug = categoryMatch.groupValues[1]
                 categories.add(ContentTag(title, "category:$slug", source))
             }
@@ -150,7 +172,6 @@ internal class PornPics(context: ContentLoaderContext) :
             availableContentRating = EnumSet.of(ContentRating.ADULT),
             availableContentTypes = EnumSet.of(ContentType.IMAGE_SET),
         )
-        cachedFilterOptions = options
         return options
     }
 
@@ -373,7 +394,8 @@ internal class PornPics(context: ContentLoaderContext) :
             ?: galleryIdFromPath(path)
             ?: return null
         val title = json.getStringOrNull("title")?.trim()?.takeIf { it.isNotEmpty() }
-            ?: json.getStringOrNull("desc")?.trim()?.takeIf { it.isNotEmpty() }
+            ?: json.getStringOrNull("desc")?.trim()?.let { cleanGalleryDescription(it, galleryId) }
+                ?.takeIf { it.isNotEmpty() }
             ?: titleFromGalleryPath(path)
         val cover = resolveMediaUrl(json.getStringOrNull("t_url_460"))
             ?: resolveMediaUrl(json.getStringOrNull("t_url"))
@@ -647,6 +669,17 @@ internal class PornPics(context: ContentLoaderContext) :
         }
     }
 
+    private fun cleanGalleryDescription(description: String, galleryId: Long): String {
+        val trimmed = description.trim()
+        val suffix = GALLERY_ID_SUFFIX_REGEX.find(trimmed) ?: return trimmed
+        val trailingId = suffix.groupValues[1].toLongOrNull()
+        return if (trailingId == galleryId) {
+            trimmed.substring(0, suffix.range.first).trim()
+        } else {
+            trimmed
+        }
+    }
+
     private fun normalizeSearchSlug(rawValue: String): String? {
         return rawValue.trim()
             .lowercase(Locale.ROOT)
@@ -669,6 +702,8 @@ internal class PornPics(context: ContentLoaderContext) :
 
     private data class DetailTags(val tags: Set<ContentTag>, val authors: Set<String>)
 
+    private data class FilterOptionsCache(val domain: String, val options: ContentListFilterOptions)
+
     private sealed interface TagRoute {
         data class Path(val path: String) : TagRoute
         data class Search(val term: String) : TagRoute
@@ -688,10 +723,13 @@ internal class PornPics(context: ContentLoaderContext) :
 
     private companion object {
         const val PAGE_SIZE = 20
+        const val MAX_FILTER_CATEGORIES = 96
+        const val MAX_FILTER_TAGS = 24
 
         val SLUG_REGEX = Regex("""[a-z0-9]+(?:-[a-z0-9]+)*""")
         val NON_SLUG_CHARS_REGEX = Regex("""[^a-z0-9]+""")
         val TRAILING_NUMBER_REGEX = Regex("""-\d+$""")
+        val GALLERY_ID_SUFFIX_REGEX = Regex("""\s+(\d+)$""")
         val GALLERY_PATH_REGEX = Regex("""^/galleries/[^/]+/?$""")
         val GALLERY_ID_REGEX = Regex("""-(\d+)/?$""")
         val TAG_PATH_REGEX = Regex("""^/tags/([a-z0-9-]+)/?$""")
