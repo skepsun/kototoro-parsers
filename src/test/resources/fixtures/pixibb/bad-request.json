@@ -1,0 +1,17 @@
+{
+  "code": "rest_invalid_param",
+  "message": "Invalid parameter(s): after",
+  "data": {
+    "status": 400,
+    "params": {
+      "after": "Invalid date."
+    },
+    "details": {
+      "after": {
+        "code": "rest_invalid_date",
+        "message": "Invalid date.",
+        "data": null
+      }
+    }
+  }
+}

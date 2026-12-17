@@ -1,0 +1,165 @@
+[
+  {
+    "id": 71841,
+    "date": "2026-12-15T19:27:32",
+    "slug": "king-angel-lynae-wuthering-waves-55-photos",
+    "link": "https://cosplay.pixibb.com/king-angel-lynae-wuthering-waves-55-photos/",
+    "title": {
+      "rendered": "King Angel: Lynae (Wuthering Waves) (55 photos)"
+    },
+    "featured_media": 71907,
+    "categories": [
+      10
+    ],
+    "tags": [
+      51,
+      1279,
+      3247,
+      446,
+      1992
+    ],
+    "model": [
+      6814
+    ],
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 71907,
+          "source_url": "https://wpmedia001.pixibb.com/2026/12/King-Angel-Lynae-Bikini-PixiBB.jpg",
+          "media_details": {
+            "width": 600,
+            "height": 800
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 10,
+            "name": "Cosplay",
+            "slug": "cosplay",
+            "taxonomy": "category"
+          }
+        ],
+        [
+          {
+            "id": 51,
+            "name": "Bikini",
+            "slug": "bikini",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 1279,
+            "name": "Coser",
+            "slug": "coser",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 3247,
+            "name": "Lynae",
+            "slug": "lynae",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 446,
+            "name": "Sexy Cosplay",
+            "slug": "sexy-cosplay",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 1992,
+            "name": "Wuthering Waves",
+            "slug": "wuthering-waves",
+            "taxonomy": "post_tag"
+          }
+        ],
+        [
+          {
+            "id": 6814,
+            "name": "KING ANGEL",
+            "slug": "king-angel",
+            "taxonomy": "model"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": 71840,
+    "date": "2026-12-15T19:26:58",
+    "slug": "miss-faith-shego-1-video",
+    "link": "https://cosplay.pixibb.com/miss-faith-shego-1-video/",
+    "title": {
+      "rendered": "Miss_Faith: Shego (1 video)"
+    },
+    "featured_media": 71906,
+    "categories": [
+      10
+    ],
+    "tags": [
+      1279,
+      840,
+      446,
+      839
+    ],
+    "model": [
+      6877
+    ],
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 71906,
+          "source_url": "https://wpmedia001.pixibb.com/2026/12/Miss_Faith_-_Shego-PixiBB.jpg",
+          "media_details": {
+            "width": 600,
+            "height": 800
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 10,
+            "name": "Cosplay",
+            "slug": "cosplay",
+            "taxonomy": "category"
+          }
+        ],
+        [
+          {
+            "id": 1279,
+            "name": "Coser",
+            "slug": "coser",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 840,
+            "name": "Kim Possible",
+            "slug": "kim-possible",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 446,
+            "name": "Sexy Cosplay",
+            "slug": "sexy-cosplay",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 839,
+            "name": "Shego",
+            "slug": "shego",
+            "taxonomy": "post_tag"
+          }
+        ],
+        [
+          {
+            "id": 6877,
+            "name": "Miss_Faith",
+            "slug": "miss-faith",
+            "taxonomy": "model"
+          }
+        ]
+      ]
+    }
+  }
+]

@@ -1,0 +1,80 @@
+[
+  {
+    "id": 71836,
+    "date": "2026-12-15T19:24:11",
+    "slug": "pattie-cosplay-dark-magician-girl-yu-gi-oh-38-photos",
+    "link": "https://cosplay.pixibb.com/pattie-cosplay-dark-magician-girl-yu-gi-oh-38-photos/",
+    "title": {
+      "rendered": "Pattie Cosplay: Dark Magician Girl (Yu-Gi-Oh!) (38 photos)"
+    },
+    "featured_media": 71902,
+    "categories": [
+      10
+    ],
+    "tags": [
+      1279,
+      3319,
+      446,
+      893
+    ],
+    "model": [
+      4237
+    ],
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 71902,
+          "source_url": "https://wpmedia001.pixibb.com/2026/12/Pattie-Cosplay-Dark-Magician-Girl-PixiBB.jpg",
+          "media_details": {
+            "width": 600,
+            "height": 800
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 10,
+            "name": "Cosplay",
+            "slug": "cosplay",
+            "taxonomy": "category"
+          }
+        ],
+        [
+          {
+            "id": 1279,
+            "name": "Coser",
+            "slug": "coser",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 3319,
+            "name": "Dark Magician Girl",
+            "slug": "dark-magician-girl",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 446,
+            "name": "Sexy Cosplay",
+            "slug": "sexy-cosplay",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 893,
+            "name": "Yu-Gi-Oh!",
+            "slug": "yu-gi-oh",
+            "taxonomy": "post_tag"
+          }
+        ],
+        [
+          {
+            "id": 4237,
+            "name": "Pattie Cosplay",
+            "slug": "pattie-cosplay",
+            "taxonomy": "model"
+          }
+        ]
+      ]
+    }
+  }
+]

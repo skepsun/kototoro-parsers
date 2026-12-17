@@ -1,0 +1,165 @@
+[
+  {
+    "id": 71844,
+    "date": "2026-12-15T19:29:00",
+    "slug": "king-angel-marian-nikke-43-photos",
+    "link": "https://cosplay.pixibb.com/king-angel-marian-nikke-43-photos/",
+    "title": {
+      "rendered": "King Angel: Marian (NIKKE) (43 photos)"
+    },
+    "featured_media": 71910,
+    "categories": [
+      10
+    ],
+    "tags": [
+      1279,
+      692,
+      3421,
+      446
+    ],
+    "model": [
+      6814
+    ],
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 71910,
+          "source_url": "https://wpmedia001.pixibb.com/2026/12/King-Angel-Marian-NIKKE-PixiBB.jpg",
+          "media_details": {
+            "width": 600,
+            "height": 800
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 10,
+            "name": "Cosplay",
+            "slug": "cosplay",
+            "taxonomy": "category"
+          }
+        ],
+        [
+          {
+            "id": 1279,
+            "name": "Coser",
+            "slug": "coser",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 692,
+            "name": "Goddess of Victory: Nikke",
+            "slug": "goddess-of-victory-nikke",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 3421,
+            "name": "Marian",
+            "slug": "marian",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 446,
+            "name": "Sexy Cosplay",
+            "slug": "sexy-cosplay",
+            "taxonomy": "post_tag"
+          }
+        ],
+        [
+          {
+            "id": 6814,
+            "name": "KING ANGEL",
+            "slug": "king-angel",
+            "taxonomy": "model"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": 71843,
+    "date": "2026-12-15T19:28:32",
+    "slug": "king-angel-ahri-league-of-legends-18-photos",
+    "link": "https://cosplay.pixibb.com/king-angel-ahri-league-of-legends-18-photos/",
+    "title": {
+      "rendered": "King Angel: Ahri (League of Legends) (18 photos)"
+    },
+    "featured_media": 71909,
+    "categories": [
+      10
+    ],
+    "tags": [
+      424,
+      1279,
+      111,
+      133,
+      446
+    ],
+    "model": [
+      6814
+    ],
+    "_embedded": {
+      "wp:featuredmedia": [
+        {
+          "id": 71909,
+          "source_url": "https://wpmedia001.pixibb.com/2026/12/King-Angel-Ahri-Nurse-PixiBB.jpg",
+          "media_details": {
+            "width": 600,
+            "height": 800
+          }
+        }
+      ],
+      "wp:term": [
+        [
+          {
+            "id": 10,
+            "name": "Cosplay",
+            "slug": "cosplay",
+            "taxonomy": "category"
+          }
+        ],
+        [
+          {
+            "id": 424,
+            "name": "Ahri",
+            "slug": "ahri",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 1279,
+            "name": "Coser",
+            "slug": "coser",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 111,
+            "name": "League of Legends",
+            "slug": "league-of-legends",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 133,
+            "name": "Nurse",
+            "slug": "nurse",
+            "taxonomy": "post_tag"
+          },
+          {
+            "id": 446,
+            "name": "Sexy Cosplay",
+            "slug": "sexy-cosplay",
+            "taxonomy": "post_tag"
+          }
+        ],
+        [
+          {
+            "id": 6814,
+            "name": "KING ANGEL",
+            "slug": "king-angel",
+            "taxonomy": "model"
+          }
+        ]
+      ]
+    }
+  }
+]
