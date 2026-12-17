@@ -1,0 +1,21 @@
+{
+  "RESULT": "1",
+  "HAS_MORE_LIST": true,
+  "TOTAL_CNT": "263",
+  "REAL_BROAD": [],
+  "SCRAP_BROAD": [],
+  "EXTRA_BROAD": [
+    {
+      "user_id": "decoy_recommended",
+      "user_nick": "Recommended BJ",
+      "broad_no": "377777",
+      "broad_title": "RECOMMENDED DECOY MUST NOT APPEAR",
+      "broad_img": "//liveimg.sooplive.com/m/377777?890",
+      "broad_cate_no": "40019",
+      "broad_cate_name": "게임",
+      "is_password": "N",
+      "broad_grade": "0",
+      "subscription_only": "0"
+    }
+  ]
+}

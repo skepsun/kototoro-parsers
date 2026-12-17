@@ -1,0 +1,22 @@
+{
+  "RESULT": "1",
+  "HAS_MORE_LIST": false,
+  "TOTAL_CNT": "30",
+  "REAL_BROAD": [
+    {
+      "user_id": "search_retained",
+      "user_nick": "Retained Search BJ",
+      "broad_no": "310001",
+      "broad_title": "Retained search item on an out-of-range page",
+      "broad_title_translate": "",
+      "broad_img": "//liveimg.sooplive.com/m/310001?890",
+      "broad_cate_no": "40019",
+      "broad_cate_name": "게임",
+      "is_password": "N",
+      "broad_grade": "0",
+      "subscription_only": "0"
+    }
+  ],
+  "SCRAP_BROAD": [],
+  "EXTRA_BROAD": []
+}

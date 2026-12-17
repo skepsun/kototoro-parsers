@@ -1,0 +1,30 @@
+{
+  "result": 1,
+  "data": {
+    "is_more": true,
+    "list": [
+      {
+        "category_no": "00130000",
+        "category_name": "토크/캠방",
+        "view_cnt": "12345",
+        "fixed_tags": ["토크"],
+        "cate_img": "//liveimg.sooplive.com/category/fixture_talk.jpg"
+      },
+      {
+        "category_no": "00040019",
+        "category_name": "게임",
+        "view_cnt": "9000"
+      },
+      {
+        "category_no": "00810000",
+        "category_name": "음악/댄스",
+        "view_cnt": "8000"
+      },
+      {
+        "category_no": "00050000",
+        "category_name": "스포츠",
+        "view_cnt": "7000"
+      }
+    ]
+  }
+}

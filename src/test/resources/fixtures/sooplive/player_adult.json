@@ -1,0 +1,18 @@
+{
+  "CHANNEL": {
+    "RESULT": 1,
+    "BSTATUS": "BROADING",
+    "BPWD": "N",
+    "GRADE": "19",
+    "P_MIN_TIER": "0",
+    "RMD": "https://livestream-manager.sooplive.com",
+    "CDN": "gcp_cdn",
+    "BNO": "100005",
+    "BJID": "fixture_adult",
+    "BJNICK": "Adult BJ",
+    "TITLE": "Adult Room",
+    "TITLE_TRANSLATE": "",
+    "CATE": "00130000",
+    "AID": "fixture.aid.adult"
+  }
+}

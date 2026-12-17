@@ -1,0 +1,19 @@
+{
+  "CHANNEL": {
+    "RESULT": 1,
+    "BSTATUS": "BROADING",
+    "BPWD": "N",
+    "GRADE": "0",
+    "P_MIN_TIER": "1",
+    "subscription_only": "1",
+    "RMD": "https://livestream-manager.sooplive.com",
+    "CDN": "gcp_cdn",
+    "BNO": "100006",
+    "BJID": "fixture_subs",
+    "BJNICK": "Subscription BJ",
+    "TITLE": "Subscription Room",
+    "TITLE_TRANSLATE": "",
+    "CATE": "00130000",
+    "AID": "fixture.aid.subscription"
+  }
+}

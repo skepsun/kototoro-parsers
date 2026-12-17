@@ -1,0 +1,78 @@
+{
+  "RESULT": "1",
+  "HAS_MORE_LIST": true,
+  "TOTAL_CNT": "2",
+  "REAL_BROAD": [
+    {
+      "user_id": "search_game_one",
+      "user_nick": "Search BJ 1",
+      "broad_no": "300001",
+      "broad_title": "Search Game Live",
+      "broad_title_translate": "搜索游戏直播",
+      "broad_img": "//liveimg.sooplive.com/m/300001?890",
+      "current_view_cnt": "999",
+      "broad_cate_no": "40019",
+      "broad_cate_name": "게임",
+      "is_password": "N",
+      "broad_grade": "0",
+      "subscription_only": "0",
+      "broad_start": "2026-12-17 12:00:00",
+      "station_name": "GAME"
+    },
+    {
+      "user_id": "search_game_two",
+      "user_nick": "Search BJ 2",
+      "broad_no": "300002",
+      "broad_title": "Search Game Two",
+      "broad_title_translate": "",
+      "sn_url": "//liveimg.sooplive.com/m/300002?890",
+      "current_view_cnt": "888",
+      "broad_cate_no": "00040019",
+      "broad_cate_name": "게임",
+      "is_password": "N",
+      "broad_grade": "0",
+      "subscription_only": "0",
+      "broad_start": "2026-12-17 12:10:00"
+    },
+    {
+      "user_id": "search_locked",
+      "user_nick": "Search Locked",
+      "broad_no": "300003",
+      "broad_title": "Search Password Room",
+      "broad_img": "//liveimg.sooplive.com/m/300003?890",
+      "broad_cate_no": "40019",
+      "broad_cate_name": "게임",
+      "is_password": "Y",
+      "broad_grade": "0",
+      "subscription_only": "0"
+    }
+  ],
+  "SCRAP_BROAD": [
+    {
+      "user_id": "decoy_scrap",
+      "user_nick": "Scrap BJ",
+      "broad_no": "399999",
+      "broad_title": "SCRAP DECOY MUST NOT APPEAR",
+      "broad_img": "//liveimg.sooplive.com/m/399999?890",
+      "broad_cate_no": "40019",
+      "broad_cate_name": "게임",
+      "is_password": "N",
+      "broad_grade": "0",
+      "subscription_only": "0"
+    }
+  ],
+  "EXTRA_BROAD": [
+    {
+      "user_id": "decoy_extra",
+      "user_nick": "Extra BJ",
+      "broad_no": "388888",
+      "broad_title": "EXTRA DECOY MUST NOT APPEAR",
+      "broad_img": "//liveimg.sooplive.com/m/388888?890",
+      "broad_cate_no": "40019",
+      "broad_cate_name": "게임",
+      "is_password": "N",
+      "broad_grade": "0",
+      "subscription_only": "0"
+    }
+  ]
+}

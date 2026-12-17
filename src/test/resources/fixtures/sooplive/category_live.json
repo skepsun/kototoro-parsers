@@ -1,0 +1,48 @@
+{
+  "result": 1,
+  "data": {
+    "is_more": false,
+    "list": [
+      {
+        "broad_no": "200001",
+        "user_id": "cat_talk_one",
+        "user_nick": "Category BJ 1",
+        "broad_title": "Category Live One",
+        "broad_title_translate": "分类直播一",
+        "thumbnail": "//liveimg.sooplive.com/m/200001?890",
+        "broad_start": "2026-12-17 11:00:00",
+        "view_cnt": 500,
+        "broad_cate_no": "40019",
+        "is_password": 0,
+        "grade": 0,
+        "subscription_only": 0
+      },
+      {
+        "broad_no": "200002",
+        "user_id": "cat_talk_two",
+        "user_nick": "Category BJ 2",
+        "broad_title": "Category Live Two",
+        "broad_title_translate": "",
+        "thumbnail": "//liveimg.sooplive.com/m/200002?890",
+        "broad_start": "2026-12-17 11:05:00",
+        "view_cnt": 400,
+        "broad_cate_no": "130000",
+        "is_password": 0,
+        "grade": 0,
+        "subscription_only": 0
+      },
+      {
+        "broad_no": "200003",
+        "user_id": "cat_locked",
+        "user_nick": "Category Locked",
+        "broad_title": "Category Locked",
+        "thumbnail": "//liveimg.sooplive.com/m/200003?890",
+        "view_cnt": 300,
+        "broad_cate_no": "130000",
+        "is_password": 1,
+        "grade": 0,
+        "subscription_only": 0
+      }
+    ]
+  }
+}

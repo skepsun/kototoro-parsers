@@ -1,0 +1,32 @@
+{
+  "CHANNEL": {
+    "RESULT": 1,
+    "BSTATUS": "BROADING",
+    "BPWD": "N",
+    "GRADE": "0",
+    "P_MIN_TIER": "0",
+    "RMD": "https://livestream-manager.sooplive.com",
+    "CDN": "gcp_cdn",
+    "BNO": "100001",
+    "BJID": "fixture_user",
+    "BJNICK": "Fixture BJ 1",
+    "TITLE": "Fixture Live: Chat",
+    "TITLE_TRANSLATE": "夹具直播：聊天",
+    "CATE": "00130000",
+    "CATEGORY_TAGS": ["토크"],
+    "HASH_TAGS": ["fixture", "chat"],
+    "LANG_TAGS": ["ko"],
+    "BPS": "4000",
+    "RESOLUTION": "1080p",
+    "VIEWPRESET": "pc",
+    "IS_SUBTITLE": "N",
+    "STRM_LANG_TYPE": "ko",
+    "TS": "1765946400",
+    "TS_SNAPSHOT": "0",
+    "SUB_PAY_CNT": "0",
+    "CHATNO": "99999",
+    "AID": "fixture.aid.123",
+    "AID_H": "fixture.aid.h.456",
+    "GDPR": "N"
+  }
+}

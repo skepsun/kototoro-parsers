@@ -1,0 +1,15 @@
+{
+  "CHANNEL": {
+    "RESULT": 0,
+    "BSTATUS": "OFFLINE",
+    "BPWD": "N",
+    "GRADE": "0",
+    "P_MIN_TIER": "0",
+    "BNO": "100002",
+    "BJID": "fixture_partner",
+    "BJNICK": "Fixture BJ 2",
+    "TITLE": "Fixture Live: Game",
+    "TITLE_TRANSLATE": "",
+    "CATE": "00040019"
+  }
+}
