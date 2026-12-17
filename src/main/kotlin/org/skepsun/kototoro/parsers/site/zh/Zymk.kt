@@ -531,30 +531,115 @@ internal class Zymk(context: ContentLoaderContext) :
     }
 
     private fun extractStringField(block: String, name: String): String? {
-        val escapedName = Regex.escape(name)
-        val doubleQuoted = Regex("""(?:^|[,{])\s*$escapedName\s*:\s*"((?:\\.|[^"\\])*)"""").find(block)
-        if (doubleQuoted != null) {
-            return unescapeJsString(doubleQuoted.groupValues[1])
-        }
-        val singleQuoted = Regex("""(?:^|[,{])\s*$escapedName\s*:\s*'((?:\\.|[^'\\])*)'""").find(block)
-        if (singleQuoted != null) {
-            return unescapeJsString(singleQuoted.groupValues[1])
-        }
+        findQuotedField(block, name, '"')?.let { return unescapeJsString(it) }
+        findQuotedField(block, name, '\'')?.let { return unescapeJsString(it) }
         return null
     }
 
     private fun extractNumberRaw(block: String, name: String): String? {
-        val escapedName = Regex.escape(name)
-        val regex = Regex(
-            """(?:^|[,{])\s*$escapedName\s*:\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|-?\d+(?:\.\d+)?)""",
-        )
-        val raw = regex.find(block)?.groupValues?.get(1)?.trim() ?: return null
-        return if (raw.length >= 2 && (raw.first() == '"' || raw.first() == '\'') && raw.last() == raw.first()) {
-            unescapeJsString(raw.substring(1, raw.length - 1))
-        } else {
-            raw
+        var boundary = 0
+        while (boundary < block.length) {
+            if (boundary == 0 || block[boundary] == ',' || block[boundary] == '{') {
+                val valueStart = matchFieldValueStart(block, name, boundary)
+                if (valueStart != null && valueStart < block.length) {
+                    val first = block[valueStart]
+                    if (first == '"' || first == '\'') {
+                        parseQuotedField(block, valueStart, first)?.let { return unescapeJsString(it) }
+                    } else {
+                        parseJsNumberToken(block, valueStart)?.let { return it }
+                    }
+                }
+            }
+            boundary++
         }
+        return null
     }
+
+    private fun findQuotedField(block: String, name: String, quote: Char): String? {
+        var boundary = 0
+        while (boundary < block.length) {
+            if (boundary == 0 || block[boundary] == ',' || block[boundary] == '{') {
+                val valueStart = matchFieldValueStart(block, name, boundary)
+                if (valueStart != null && valueStart < block.length && block[valueStart] == quote) {
+                    parseQuotedField(block, valueStart, quote)?.let { return it }
+                }
+            }
+            boundary++
+        }
+        return null
+    }
+
+    // 纯字符扫描，避免 Java Pattern 的 alternation 重复在长字符串上递归爆栈。
+    private fun matchFieldValueStart(block: String, name: String, boundary: Int): Int? {
+        var index = boundary
+        if (index < block.length && (block[index] == ',' || block[index] == '{')) {
+            index++
+        }
+        while (index < block.length && isRegexWhitespace(block[index])) {
+            index++
+        }
+        if (!block.startsWith(name, index)) {
+            return null
+        }
+        index += name.length
+        while (index < block.length && isRegexWhitespace(block[index])) {
+            index++
+        }
+        if (index >= block.length || block[index] != ':') {
+            return null
+        }
+        index++
+        while (index < block.length && isRegexWhitespace(block[index])) {
+            index++
+        }
+        return index
+    }
+
+    private fun parseQuotedField(block: String, quoteStart: Int, quote: Char): String? {
+        val contentStart = quoteStart + 1
+        var index = contentStart
+        while (index < block.length) {
+            val c = block[index]
+            when {
+                c == quote -> return block.substring(contentStart, index)
+                c == '\\' -> {
+                    if (index + 1 >= block.length || isRegexLineTerminator(block[index + 1])) {
+                        return null
+                    }
+                    index += 2
+                }
+                else -> index++
+            }
+        }
+        return null
+    }
+
+    private fun parseJsNumberToken(block: String, start: Int): String? {
+        var index = start
+        if (index < block.length && block[index] == '-') {
+            index++
+        }
+        val digitsStart = index
+        while (index < block.length && block[index] in '0'..'9') {
+            index++
+        }
+        if (index == digitsStart) {
+            return null
+        }
+        if (index + 1 < block.length && block[index] == '.' && block[index + 1] in '0'..'9') {
+            index += 2
+            while (index < block.length && block[index] in '0'..'9') {
+                index++
+            }
+        }
+        return block.substring(start, index)
+    }
+
+    private fun isRegexWhitespace(c: Char): Boolean =
+        c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\u000C' || c == '\r'
+
+    private fun isRegexLineTerminator(c: Char): Boolean =
+        c == '\n' || c == '\r' || c == '\u0085' || c == '\u2028' || c == '\u2029'
 
     private fun extractLongField(block: String, name: String): Long? =
         extractNumberRaw(block, name)?.toLongOrNull()

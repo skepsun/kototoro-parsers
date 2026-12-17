@@ -18,6 +18,7 @@ import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.Content
 import org.skepsun.kototoro.parsers.model.ContentChapter
 import org.skepsun.kototoro.parsers.model.ContentListFilter
+import org.skepsun.kototoro.parsers.model.ContentPage
 import org.skepsun.kototoro.parsers.model.ContentParserSource
 import org.skepsun.kototoro.parsers.model.ContentState
 import org.skepsun.kototoro.parsers.model.ContentTag
@@ -685,6 +686,77 @@ internal class ZymkTest {
             "F/%E5%87%A4%E9%80%86%E5%A4%A9%E4%B8%8B/%E7%AC%AC1%E8%AF%9DF2_131600/",
             parser.encodeUrlPath("F/凤逆天下/第1话F2_131600/"),
         )
+    }
+
+    @Test
+    fun `long escaped config strings parse without stack overflow on small stack thread`() {
+        val doubleSuffix = buildString(60_000) {
+            repeat(15_000) { append("a\\\"'") }
+        }
+        val singleSuffix = buildString(60_000) {
+            repeat(15_000) { append("b'\"\\") }
+        }
+        assertEquals(60_000, doubleSuffix.length)
+        assertEquals(60_000, singleSuffix.length)
+        // 解码后为 59,999 个 '0' 加 1 个 '7'，验证带转义的超长数字字符串仍解析为 7。
+        val escapedChapterId = "\\0".repeat(30_000) + "0".repeat(29_999) + "7"
+        val html = """
+            <html><body><script>
+            __cr.init({
+              chapter_id: "$escapedChapterId",
+              chapter_addr_original: "F/凤逆天下/第1话F2_131600/",
+              domain: "img.example.com",
+              image_suffix: "${encodeJsString(doubleSuffix, '"')}",
+              comic_size: '${encodeJsString(singleSuffix, '\'')}',
+              start_var: 1,
+              end_var: 2,
+              is_vip: 0,
+              price: 0,
+              download_price: 0,
+              charge_level: 0
+            })
+            </script></body></html>
+        """.trimIndent()
+
+        var failure: Throwable? = null
+        var pages: List<ContentPage> = emptyList()
+        val thread = Thread(
+            null,
+            {
+                try {
+                    pages = parser.parseChapterPages(html, chapterUrl)
+                } catch (t: Throwable) {
+                    failure = t
+                }
+            },
+            "zymk-small-stack",
+            256L * 1024L,
+        )
+        thread.start()
+        thread.join()
+
+        assertNull(failure, "Unexpected failure: $failure")
+        assertEquals(2, pages.size)
+        val prefix = "https://mhpic.img.example.com/comic/F/%E5%87%A4%E9%80%86%E5%A4%A9%E4%B8%8B/" +
+            "%E7%AC%AC1%E8%AF%9DF2_131600/"
+        assertEquals("${prefix}1$doubleSuffix$singleSuffix", pages[0].url)
+        assertEquals("${prefix}2$doubleSuffix$singleSuffix", pages[1].url)
+        assertEquals(parser.generateUid("7#0"), pages[0].id)
+        assertEquals(parser.generateUid("7#1"), pages[1].id)
+    }
+
+    private fun encodeJsString(value: String, quote: Char): String = buildString(value.length + 32) {
+        for (c in value) {
+            when (c) {
+                '\\' -> append("\\\\")
+                '"' -> if (quote == '"') append("\\\"") else append(c)
+                '\'' -> if (quote == '\'') append("\\'") else append(c)
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                else -> append(c)
+            }
+        }
     }
 
     private fun readFixture(name: String): String = requireNotNull(
