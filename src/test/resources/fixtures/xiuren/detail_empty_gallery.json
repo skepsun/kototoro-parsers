@@ -1,0 +1,15 @@
+{
+  "id": 1461000,
+  "date_gmt": "2026-12-01T08:00:00",
+  "title": {
+    "rendered": "XiuRen Empty Gallery"
+  },
+  "link": "https://xiuren.biz/xiuren-empty-gallery/",
+  "content": {
+    "rendered": "<p>暂无图片</p><p><img src=\"https://xiuren.biz/wp-content/uploads/2026/12/tiny.jpg\" width=\"120\" height=\"120\" /></p>"
+  },
+  "_embedded": {
+    "wp:term": [],
+    "wp:featuredmedia": []
+  }
+}
