@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>测试混合播放器 - 每日大赛</title>
+    <meta name="description" content="测试混合播放器简介" />
+    <meta itemprop="image" content="https://pic.example.test/covers/106.jpeg" />
+    <meta property="article:published_time" content="2026-12-12T12:00:00+07:00" />
+</head>
+<body>
+<article class="post">
+    <header class="post-header">
+        <h1 class="post-title">测试混合播放器</h1>
+        <div class="post-meta">
+            <div itemprop="author" itemscope itemtype="http://schema.org/Person">
+                <meta itemprop="name" content="测试作者 混合" />
+            </div>
+            <ul class="post-meta">
+                <li><a href="/author/3/">测试作者 混合</a></li>
+                <li><time datetime="2026-12-12T12:00:00+07:00">2026 年 12 月 12 日</time></li>
+                <li><a href="/category/mrds/">每日大赛</a></li>
+            </ul>
+        </div>
+    </header>
+    <div class="post-content">
+        <p>测试正文内容。</p>
+        <div class="dplayer"
+             data-video_id="106001"
+             data-video_title="损坏配置"
+             data-config='{&quot;video&quot;:{&quot;url&quot;:&quot;https://hls.example.test/videos/106-broken.m3u8?auth_key=bad&quot;'>
+        </div>
+        <div class="dplayer"
+             data-video_id="106002"
+             data-video_title="有效视频"
+             data-video_tag_name="合集"
+             data-config='{&quot;video&quot;:{&quot;url&quot;:&quot;https://hls.example.test/videos/106-good.m3u8?auth_key=test-token-mixed&quot;,&quot;type&quot;:&quot;hls&quot;},&quot;video_h265&quot;:{&quot;url&quot;:&quot;https://hls.example.test/videos/106-good-h265.m3u8?auth_key=test-token-mixed&quot;,&quot;type&quot;:&quot;hls&quot;}}'>
+        </div>
+    </div>
+    <div class="tags">
+        <div itemprop="keywords" class="keywords">
+            <a href="/tag/%E5%90%88%E9%9B%86/">合集</a>
+        </div>
+    </div>
+</article>
+</body>
+</html>
