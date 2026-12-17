@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>色文網 - 測試</title></head>
+<body>
+<nav>
+    <a href="/">長篇小說</a>
+    <a href="/article/index">短篇小說</a>
+</nav>
+<main>
+    <div class="sort">
+        <a class="btn btn-danger" href="/?sort=modified">最新</a>
+        <a class="btn" href="/?sort=hits">最多</a>
+        <a class="btn" href="/?sort=views">最火</a>
+        <a class="btn" href="/?sort=score">推薦</a>
+        <a class="btn" href="/?sort=likes">最好</a>
+    </div>
+    <ul class="list-group">
+        <li class="list-group-item px-2"><a href="/chapters/test-novel-a">測試小說A</a></li>
+        <li class="list-group-item px-2"><a href="/chapters/test-novel-b">測試小說B</a></li>
+    </ul>
+    <ul class="pagination">
+        <li class="page-item prev disabled"><a class="page-link" href="/?page=1&amp;per-page=50" data-page="0">«</a></li>
+        <li class="page-item active" aria-current="page"><a class="page-link" href="/?page=1&amp;per-page=50" data-page="0">1</a></li>
+        <li class="page-item"><a class="page-link" href="/?page=2&amp;per-page=50" data-page="1">2</a></li>
+        <li class="page-item next"><a class="page-link" href="/?page=2&amp;per-page=50">»</a></li>
+    </ul>
+</main>
+<aside class="sidebar">
+    <ul class="list-group">
+        <li><a href="/category/15">都市激情</a></li>
+    </ul>
+</aside>
+</body>
+</html>

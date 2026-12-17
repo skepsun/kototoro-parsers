@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>測試章節 - 色文網</title></head>
+<body>
+<main>
+    <h1 class="title py-1">測試長篇小說 (1-2) 作者：測試作者</h1>
+    <div id="content" class="reader" style="overflow:hidden;max-width:1000px;">
+        <p>第一段測試正文。<span class="d-none">book18.org</span></p>
+        <p>第二段<a href="/relative/path">相對連結</a>與<a href="https://example.com/ok">HTTPS連結</a>與<a href="http://example.com/ok">HTTP連結</a>。</p>
+        <p><a href="javascript:alert(1)">JS連結</a><a href="data:text/html,evil">Data連結</a><a href="//evil.example/x">協議相對連結</a><a href="vbscript:msgbox(1)">VBS連結</a></p>
+        <p>控制字符測試</p>
+        <img src="https://example.com/pic.png" onerror="evil()">
+        <img src="data:image/png;base64,AAAA">
+        <img src="/relative.png">
+        <script>alert('x')</script>
+        <style>.x{color:red}</style>
+        <iframe src="https://evil.example/frame"></iframe>
+        <object data="https://evil.example/obj"></object>
+        <embed src="https://evil.example/embed">
+        <form action="https://evil.example"><input name="x"></form>
+        <svg><circle/></svg>
+        <meta http-equiv="refresh" content="0;url=https://evil.example">
+        <div onclick="evil()" onmouseover="evil2()">帶事件屬性</div>
+        <div class="d-none">隱藏水印</div>
+        <div style="display: none">隱藏文本</div>
+        <span hidden>隱藏內容</span>
+    </div>
+</main>
+<script>
+if(location.host=="143e.com"){
+    var guardConfig = { nested: { mode: "block", path: "default" } };
+    if (guardConfig.nested.mode !== "off") {
+        location.href = "https://www.goto2.cc/block/" + guardConfig.nested.path + "/switch";
+    }
+}
+</script>
+</body>
+</html>
