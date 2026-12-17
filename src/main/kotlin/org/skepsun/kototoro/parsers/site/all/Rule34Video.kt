@@ -794,41 +794,328 @@ internal class Rule34Video(context: ContentLoaderContext) :
     }
 
     private fun parseFlashvars(html: String): Map<String, String> {
-        val objectMatch = FLASHVARS_OBJECT_REGEX.find(html) ?: return emptyMap()
-        val content = objectMatch.groupValues[1]
+        val objectStart = findFlashvarsObjectStart(html) ?: return emptyMap()
         val result = LinkedHashMap<String, String>()
-        FLASHVARS_PAIR_REGEX.findAll(content).forEach { match ->
-            val key = match.groupValues[1]
-            val singleQuoted = match.groups[2]?.value
-            val doubleQuoted = match.groups[3]?.value
-            result[key] = unescapeJsString(singleQuoted ?: doubleQuoted.orEmpty())
+        val length = html.length
+        var index = objectStart + 1
+        while (index < length) {
+            index = skipJsTrivia(html, index)
+            if (index >= length) {
+                break
+            }
+            val ch = html[index]
+            if (ch == '}') {
+                break
+            }
+            if (ch == ',') {
+                index++
+                continue
+            }
+            if (!isJsIdentifierStart(ch)) {
+                index++
+                continue
+            }
+            val keyStart = index
+            index++
+            while (index < length && isJsIdentifierPart(html[index])) {
+                index++
+            }
+            val key = html.substring(keyStart, index)
+            index = skipJsTrivia(html, index)
+            if (index >= length) {
+                break
+            }
+            if (html[index] != ':') {
+                index = skipNonStringValue(html, index)
+                continue
+            }
+            index = skipJsTrivia(html, index + 1)
+            if (index >= length) {
+                break
+            }
+            when (html[index]) {
+                '\'', '"' -> {
+                    val closing = findJsStringEnd(html, index)
+                    if (closing < 0) {
+                        break
+                    }
+                    result[key] = unescapeJsString(html.substring(index + 1, closing))
+                    index = closing + 1
+                }
+                '{', '[' -> {
+                    index = skipBalancedJs(html, index) ?: break
+                }
+                else -> {
+                    index = skipNonStringValue(html, index)
+                }
+            }
         }
         return result
     }
+
+    private fun findFlashvarsObjectStart(html: String): Int? {
+        val length = html.length
+        var index = 0
+        while (index < length) {
+            if (html[index] == 'v' &&
+                index + 3 < length &&
+                html.regionMatches(index, "var", 0, 3) &&
+                (index == 0 || !isJsIdentifierPart(html[index - 1])) &&
+                html[index + 3].isWhitespace()
+            ) {
+                var cursor = index + 4
+                while (cursor < length && html[cursor].isWhitespace()) {
+                    cursor++
+                }
+                if (cursor + FLASHVARS_NAME.length <= length &&
+                    html.regionMatches(cursor, FLASHVARS_NAME, 0, FLASHVARS_NAME.length)
+                ) {
+                    cursor += FLASHVARS_NAME.length
+                    if (cursor < length && isJsIdentifierPart(html[cursor])) {
+                        index++
+                        continue
+                    }
+                    while (cursor < length && html[cursor].isWhitespace()) {
+                        cursor++
+                    }
+                    if (cursor < length && html[cursor] == '=') {
+                        cursor++
+                        while (cursor < length && html[cursor].isWhitespace()) {
+                            cursor++
+                        }
+                        if (cursor < length && html[cursor] == '{') {
+                            return cursor
+                        }
+                    }
+                }
+            }
+            index++
+        }
+        return null
+    }
+
+    private fun skipBalancedJs(html: String, start: Int): Int? {
+        val length = html.length
+        val stack = StringBuilder()
+        var index = start
+        while (index < length) {
+            when (val ch = html[index]) {
+                '\'', '"' -> {
+                    val closing = findJsStringEnd(html, index)
+                    if (closing < 0) {
+                        return null
+                    }
+                    index = closing + 1
+                }
+                '/' -> {
+                    if (index + 1 < length) {
+                        val next = html[index + 1]
+                        if (next == '/') {
+                            index = skipLineComment(html, index + 2)
+                            continue
+                        }
+                        if (next == '*') {
+                            index = skipBlockComment(html, index + 2)
+                            continue
+                        }
+                    }
+                    index++
+                }
+                '{', '[' -> {
+                    stack.append(ch)
+                    index++
+                }
+                '}', ']' -> {
+                    if (stack.isEmpty()) {
+                        return null
+                    }
+                    val expected = if (ch == '}') '{' else '['
+                    if (stack[stack.length - 1] != expected) {
+                        return null
+                    }
+                    stack.setLength(stack.length - 1)
+                    index++
+                    if (stack.isEmpty()) {
+                        return index
+                    }
+                }
+                else -> index++
+            }
+        }
+        return null
+    }
+
+    private fun skipNonStringValue(html: String, start: Int): Int {
+        val length = html.length
+        var index = start
+        while (index < length) {
+            when (val ch = html[index]) {
+                ',', '}' -> return index
+                '\'', '"' -> {
+                    val closing = findJsStringEnd(html, index)
+                    if (closing < 0) {
+                        return length
+                    }
+                    index = closing + 1
+                }
+                '{', '[' -> {
+                    index = skipBalancedJs(html, index) ?: return length
+                }
+                '/' -> {
+                    if (index + 1 < length) {
+                        val next = html[index + 1]
+                        if (next == '/') {
+                            index = skipLineComment(html, index + 2)
+                            continue
+                        }
+                        if (next == '*') {
+                            index = skipBlockComment(html, index + 2)
+                            continue
+                        }
+                    }
+                    index++
+                }
+                else -> index++
+            }
+        }
+        return length
+    }
+
+    private fun findJsStringEnd(html: String, quoteIndex: Int): Int {
+        val quote = html[quoteIndex]
+        val length = html.length
+        var index = quoteIndex + 1
+        while (index < length) {
+            val ch = html[index]
+            if (ch == '\\') {
+                index += 2
+                continue
+            }
+            if (ch == quote) {
+                return index
+            }
+            index++
+        }
+        return -1
+    }
+
+    private fun skipJsTrivia(html: String, start: Int): Int {
+        val length = html.length
+        var index = start
+        while (index < length) {
+            val ch = html[index]
+            if (ch.isWhitespace()) {
+                index++
+                continue
+            }
+            if (ch == '/' && index + 1 < length) {
+                val next = html[index + 1]
+                if (next == '/') {
+                    index = skipLineComment(html, index + 2)
+                    continue
+                }
+                if (next == '*') {
+                    index = skipBlockComment(html, index + 2)
+                    continue
+                }
+            }
+            break
+        }
+        return index
+    }
+
+    private fun skipLineComment(html: String, start: Int): Int {
+        val length = html.length
+        var index = start
+        while (index < length && html[index] != '\n' && html[index] != '\r') {
+            index++
+        }
+        return index
+    }
+
+    private fun skipBlockComment(html: String, start: Int): Int {
+        val length = html.length
+        var index = start
+        while (index + 1 < length && !(html[index] == '*' && html[index + 1] == '/')) {
+            index++
+        }
+        return if (index + 1 < length) index + 2 else length
+    }
+
+    private fun isJsIdentifierStart(ch: Char): Boolean =
+        ch == '_' || ch in 'A'..'Z' || ch in 'a'..'z'
+
+    private fun isJsIdentifierPart(ch: Char): Boolean =
+        isJsIdentifierStart(ch) || ch in '0'..'9'
 
     private fun unescapeJsString(value: String): String {
         val builder = StringBuilder(value.length)
         var index = 0
         while (index < value.length) {
             val current = value[index]
-            if (current == '\\' && index + 1 < value.length) {
-                val next = value[index + 1]
-                when (next) {
-                    '\\' -> builder.append('\\')
-                    '\'' -> builder.append('\'')
-                    '"' -> builder.append('"')
-                    '/' -> builder.append('/')
-                    'n' -> builder.append('\n')
-                    'r' -> builder.append('\r')
-                    't' -> builder.append('\t')
-                    else -> {
-                        builder.append('\\').append(next)
-                    }
-                }
-                index += 2
-            } else {
+            if (current != '\\' || index + 1 >= value.length) {
                 builder.append(current)
                 index++
+                continue
+            }
+            val next = value[index + 1]
+            when (next) {
+                '\\' -> {
+                    builder.append('\\')
+                    index += 2
+                }
+                '\'' -> {
+                    builder.append('\'')
+                    index += 2
+                }
+                '"' -> {
+                    builder.append('"')
+                    index += 2
+                }
+                '/' -> {
+                    builder.append('/')
+                    index += 2
+                }
+                'b' -> {
+                    builder.append('\b')
+                    index += 2
+                }
+                'f' -> {
+                    builder.append('\u000C')
+                    index += 2
+                }
+                'n' -> {
+                    builder.append('\n')
+                    index += 2
+                }
+                'r' -> {
+                    builder.append('\r')
+                    index += 2
+                }
+                't' -> {
+                    builder.append('\t')
+                    index += 2
+                }
+                'u' -> {
+                    val hex = if (index + 6 <= value.length) {
+                        value.substring(index + 2, index + 6)
+                    } else {
+                        ""
+                    }
+                    val isHex = hex.length == 4 &&
+                        hex.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+                    if (isHex) {
+                        builder.append(hex.toInt(16).toChar())
+                        index += 6
+                    } else {
+                        builder.append('\\').append(next)
+                        index += 2
+                    }
+                }
+                else -> {
+                    builder.append('\\').append(next)
+                    index += 2
+                }
             }
         }
         return builder.toString()
@@ -962,13 +1249,7 @@ internal class Rule34Video(context: ContentLoaderContext) :
     )
 
     private companion object {
-        val FLASHVARS_OBJECT_REGEX = Regex(
-            """var\s+flashvars\s*=\s*\{(.*?)\};""",
-            RegexOption.DOT_MATCHES_ALL,
-        )
-        val FLASHVARS_PAIR_REGEX = Regex(
-            """([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""",
-        )
+        const val FLASHVARS_NAME = "flashvars"
         val VIDEO_SOURCE_KEY_REGEX = Regex("""^video_(?:url|alt_url\d*)$""")
         val RATING_PERCENT_REGEX = Regex("""(\d+(?:\.\d+)?)\s*%""")
         val DURATION_REGEX = Regex("""^\d{1,2}(?::\d{2}){1,2}$""")

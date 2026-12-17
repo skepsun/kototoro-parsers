@@ -23,6 +23,7 @@ import org.skepsun.kototoro.parsers.network.UserAgents
 import org.skepsun.kototoro.parsers.util.generateUid
 import java.time.OffsetDateTime
 import java.util.EnumSet
+import java.util.concurrent.atomic.AtomicReference
 
 class Rule34VideoTest {
 
@@ -520,6 +521,72 @@ class Rule34VideoTest {
             ),
             context.requests,
         )
+    }
+
+    @Test
+    fun `long flashvars values parse in a small stack thread`() {
+        val longTags = "a".repeat(60_000)
+        val expectedTitle = "A 'Catfight' for \"Christmas\"\nnext\t\\ C:\\videos"
+        val jsTitle = """A \'Catfight\' for \"Christmas\"\nnext\t\\ C:\\videos"""
+        val longDetailHtml = """
+            <!doctype html>
+            <html>
+            <head><title>fallback</title></head>
+            <body>
+            <script>
+              var flashvars = {
+                video_title: '$jsTitle',
+                video_tags: '$longTags',
+                video_url: 'https://rule34video.com/get_file/1/hash/4783232/4783232_360.mp4/',
+                video_url_text: '360p',
+                video_alt_url: 'https://rule34video.com/get_file/1/hash/4783232/4783232_720p.mp4/',
+                video_alt_url_text: '720p',
+                video_alt_url_hd: '1',
+                preview_url: 'https://rule34video.com/contents/videos_screenshots/4783000/4783232/preview.jpg',
+                nested: { key: 'ignored } ;', items: [1, 2, { deep: "x" }] },
+                numeric: 12345,
+                enabled: true,
+                escaped_nested: 'value with } and ; and \'quote\''
+              };
+            </script>
+            </body>
+            </html>
+        """.trimIndent()
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(
+                "https://rule34video.com/latest-updates/" to "rule34video/list_latest.html",
+                detailUrl to "rule34video/detail_4783232.html",
+            ),
+            transformBody = { request, body ->
+                if (request.url.toString() == detailUrl) longDetailHtml else body
+            },
+        )
+        val parser = Rule34Video(context)
+        val item = runBlocking {
+            parser.getListPage(1, SortOrder.NEWEST, ContentListFilter.EMPTY).first()
+        }
+        val failure = AtomicReference<Throwable?>()
+
+        val thread = Thread(null, {
+            try {
+                runBlocking {
+                    val details = parser.getDetails(item)
+                    assertEquals(expectedTitle, details.title)
+                    assertEquals(details.title.trim(), details.title)
+                    assertEquals(longTags, details.tags.single().title)
+
+                    val pages = parser.getPages(details.chapters!!.single())
+                    assertEquals(2, pages.size)
+                    assertTrue(pages[0].url.contains("_720p.mp4"))
+                    assertTrue(pages[1].url.contains("_360.mp4"))
+                }
+            } catch (t: Throwable) {
+                failure.set(t)
+            }
+        }, "small-stack", 256 * 1024)
+        thread.start()
+        thread.join()
+        failure.get()?.let { throw it }
     }
 
     @Test
