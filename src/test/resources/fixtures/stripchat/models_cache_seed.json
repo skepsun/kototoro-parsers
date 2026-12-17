@@ -1,0 +1,67 @@
+{
+  "models": [
+    {
+      "id": 1001,
+      "username": "LunaSweet",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "groupShowType": "",
+      "hlsPlaylist": "https://edge-hls.doppiocdn.media/hls/1001/master/1001_240p.m3u8?token=stale",
+      "streamName": "1001",
+      "gender": "female",
+      "broadcastGender": "female",
+      "avatarUrl": "https://img.stripchat.test/1001-avatar.jpg",
+      "previewUrlThumbSmall": "https://img.stripchat.test/1001-small.jpg",
+      "viewersCount": 1200
+    },
+    {
+      "id": 1003,
+      "username": "GroupShowGirl",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "groupShowType": "",
+      "hlsPlaylist": "https://edge-hls.doppiocdn.media/hls/1003/master/1003_240p.m3u8",
+      "streamName": "1003",
+      "gender": "female",
+      "broadcastGender": "female",
+      "avatarUrl": "https://img.stripchat.test/1003-avatar.jpg",
+      "previewUrlThumbSmall": "https://img.stripchat.test/1003-small.jpg",
+      "viewersCount": 500
+    },
+    {
+      "id": 1005,
+      "username": "OfflineBabe",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "groupShowType": "",
+      "hlsPlaylist": "https://edge-hls.doppiocdn.media/hls/1005/master/1005_240p.m3u8",
+      "streamName": "1005",
+      "gender": "female",
+      "broadcastGender": "female",
+      "avatarUrl": "https://img.stripchat.test/1005-avatar.jpg",
+      "previewUrlThumbSmall": "https://img.stripchat.test/1005-small.jpg",
+      "viewersCount": 0
+    },
+    {
+      "id": 1012,
+      "username": "PrivateBabe",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "groupShowType": "",
+      "hlsPlaylist": "https://edge-hls.doppiocdn.media/hls/1012/master/1012_240p.m3u8",
+      "streamName": "1012",
+      "gender": "female",
+      "broadcastGender": "female",
+      "avatarUrl": "https://img.stripchat.test/1012-avatar.jpg",
+      "previewUrlThumbSmall": "https://img.stripchat.test/1012-small.jpg",
+      "viewersCount": 0
+    }
+  ],
+  "totalCount": 9500,
+  "filteredCount": 4,
+  "updateTimestamp": 1760000000
+}

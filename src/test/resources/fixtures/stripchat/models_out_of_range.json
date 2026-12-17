@@ -1,0 +1,19 @@
+{
+  "models": [
+    {
+      "id": 1001,
+      "username": "LunaSweet",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "groupShowType": "",
+      "hlsPlaylist": "https://edge-hls.doppiocdn.media/hls/1001/master/1001_240p.m3u8",
+      "streamName": "1001",
+      "previewUrlThumbSmall": "https://img.stripchat.test/1001-small.jpg"
+    }
+  ],
+  "totalCount": 9500,
+  "filteredCount": 2,
+  "hasRecommendedModels": false,
+  "updateTimestamp": 1760000000
+}

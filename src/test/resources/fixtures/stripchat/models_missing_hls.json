@@ -1,0 +1,13 @@
+{
+  "models": [
+    {
+      "id": 1010,
+      "username": "NoHlsBabe",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "groupShowType": ""
+    }
+  ],
+  "filteredCount": 10
+}

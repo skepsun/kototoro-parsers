@@ -1,0 +1,14 @@
+{
+  "models": [
+    {
+      "id": 1010,
+      "username": "BadHlsBabe",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "groupShowType": "",
+      "hlsPlaylist": "https://cdn.stripchat.test/live/stream.mp4"
+    }
+  ],
+  "filteredCount": 10
+}

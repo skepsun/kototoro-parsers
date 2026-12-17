@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "username": {
+      "models": [
+        {
+          "id": 2001,
+          "username": "MissingOnline",
+          "status": "public",
+          "isLive": true
+        }
+      ],
+      "totalCount": 1
+    }
+  }
+}

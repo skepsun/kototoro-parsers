@@ -1,0 +1,126 @@
+{
+  "groups": {
+    "topic": {
+      "models": [
+        {
+          "id": 2001,
+          "username": "LunaSweet",
+          "topBestPlace": 1,
+          "previewUrl": "https://img.stripchat.test/2001-preview.jpg",
+          "previewUrlThumbBig": "https://img.stripchat.test/2001-big.jpg",
+          "previewUrlThumbSmall": "https://img.stripchat.test/2001-small.jpg",
+          "avatarUrl": "https://img.stripchat.test/2001-avatar.jpg",
+          "status": "public",
+          "country": "US",
+          "broadcastGender": "female",
+          "gender": "female",
+          "privateRate": 4,
+          "doPrivate": true,
+          "doSpy": false,
+          "isHd": true,
+          "isLive": true,
+          "isOnline": true,
+          "viewersCount": 1100,
+          "topic": "Luna search topic",
+          "isNew": false
+        },
+        {
+          "id": 2005,
+          "username": "TopicFind",
+          "previewUrl": "https://img.stripchat.test/2005-preview.jpg",
+          "previewUrlThumbBig": "https://img.stripchat.test/2005-big.jpg",
+          "previewUrlThumbSmall": "https://img.stripchat.test/2005-small.jpg",
+          "avatarUrl": "https://img.stripchat.test/2005-avatar.jpg",
+          "status": "public",
+          "broadcastGender": "female",
+          "gender": "female",
+          "isLive": true,
+          "isOnline": true,
+          "viewersCount": 950,
+          "topic": "TopicFind live",
+          "isNew": true
+        }
+      ],
+      "totalCount": 2,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "username": {
+      "models": [
+        {
+          "id": 2001,
+          "username": "LunaSweet",
+          "previewUrl": "https://img.stripchat.test/2001-preview.jpg",
+          "previewUrlThumbBig": "https://img.stripchat.test/2001-big.jpg",
+          "previewUrlThumbSmall": "https://img.stripchat.test/2001-small.jpg",
+          "avatarUrl": "https://img.stripchat.test/2001-avatar.jpg",
+          "status": "public",
+          "isLive": true,
+          "isOnline": true,
+          "viewersCount": 1100,
+          "topic": "Luna search topic"
+        },
+        {
+          "id": 2002,
+          "username": "OfflineSearch",
+          "status": "public",
+          "isLive": true,
+          "isOnline": false,
+          "topic": "Offline result"
+        },
+        {
+          "id": 2003,
+          "username": "GroupSearch",
+          "status": "groupShow",
+          "isLive": true,
+          "isOnline": true,
+          "topic": "Group result"
+        },
+        {
+          "id": 2004,
+          "username": "TicketSearch",
+          "status": "public",
+          "groupShowType": "ticket",
+          "isLive": true,
+          "isOnline": true,
+          "topic": "Ticket result"
+        }
+      ],
+      "totalCount": 4,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "interest": {
+      "models": [],
+      "totalCount": 0,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "activity": {
+      "models": [
+        {
+          "id": 2006,
+          "username": "ActivityFind",
+          "previewUrlThumbBig": "https://img.stripchat.test/2006-big.jpg",
+          "avatarUrl": "https://img.stripchat.test/2006-avatar.jpg",
+          "status": "public",
+          "isLive": true,
+          "isOnline": true,
+          "viewersCount": 700,
+          "privateActivity": "anal"
+        }
+      ],
+      "totalCount": 1,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "tipMenu": {
+      "models": [],
+      "totalCount": 0,
+      "fw": false,
+      "indexingPolicy": "allow"
+    }
+  },
+  "indexingPolicy": "allow",
+  "fw": false
+}

@@ -1,0 +1,10 @@
+{
+  "groups": {
+    "username": {
+      "totalCount": 1,
+      "fw": false
+    }
+  },
+  "indexingPolicy": "allow",
+  "fw": false
+}

@@ -1,0 +1,76 @@
+{
+  "tagCategories": [
+    {
+      "category": "age",
+      "order": "asIs",
+      "tags": ["ageTeen", "ageYoung", "ageMilf"],
+      "subCategoryIndex": 1
+    },
+    {
+      "category": "hairColor",
+      "order": "asIs",
+      "tags": ["hairColorBlack", "hairColorBrown", "hairColorBlonde"],
+      "subCategoryIndex": 1
+    },
+    {
+      "category": "bodyType",
+      "order": "asIs",
+      "tags": ["bodyTypeAthletic", "bodyTypeCurvy", "bodyTypePetite"],
+      "subCategoryIndex": 1
+    },
+    {
+      "category": "languages",
+      "order": "alphabetical",
+      "tags": ["tagLanguageChinese", "tagLanguageJapanese"],
+      "subCategoryIndex": 1
+    },
+    {
+      "category": "ethnicity",
+      "order": "asIs",
+      "tags": ["ethnicityAsian", "ethnicityEbony"],
+      "subCategoryIndex": 1
+    },
+    {
+      "category": "availableActivities",
+      "order": "asIs",
+      "tags": ["doBlowjob", "specificsBigTits", "doAnalToys"],
+      "subCategoryIndex": 1
+    },
+    {
+      "category": "device",
+      "order": "asIs",
+      "tags": ["doAnalToys", "autoTagLovense"],
+      "subCategoryIndex": 1
+    }
+  ],
+  "tagGroups": [
+    {
+      "alias": "age",
+      "tags": ["ageTeen", "ageYoung", "ageMilf"]
+    },
+    {
+      "alias": "allTags",
+      "tags": ["ageYoung", "tagLanguageChinese", "specificsBigTits"]
+    }
+  ],
+  "tagRelations": {
+    "couples": [],
+    "girls": [
+      ["girls/chinese", "tagLanguageChinese", 0, "verified", 0],
+      ["girls/young", "ageYoung", 0, "verified", 0],
+      ["girls/big-tits", "specificsBigTits", 0, "verified", 0]
+    ],
+    "men": [],
+    "trans": []
+  },
+  "tagStreamSpecifics": {
+    "asmr": "asmr"
+  },
+  "streamTags": [],
+  "secondaryMixedTags": {
+    "girls": {
+      "ageYoung-doBlowjob": "ageYoung"
+    }
+  },
+  "cvCategories": ["doAnal"]
+}

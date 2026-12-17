@@ -1,0 +1,17 @@
+{
+  "models": [
+    {
+      "id": 1002,
+      "username": "MiaRose",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "hlsPlaylist": "https://edge-hls.doppiocdn.media/hls/1002/master/1002_240p.m3u8",
+      "streamName": "1002",
+      "previewUrlThumbSmall": "https://img.stripchat.test/1002-small.jpg"
+    }
+  ],
+  "totalCount": 1,
+  "hasRecommendedModels": false,
+  "updateTimestamp": 1760000000
+}

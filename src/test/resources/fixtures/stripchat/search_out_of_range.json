@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "username": {
+      "models": [
+        {
+          "id": 2001,
+          "username": "LunaSweet",
+          "status": "public",
+          "isLive": true,
+          "isOnline": true,
+          "previewUrl": "https://img.stripchat.test/2001-preview.jpg"
+        }
+      ],
+      "totalCount": 2,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "topic": {
+      "models": [],
+      "totalCount": 0,
+      "fw": false,
+      "indexingPolicy": "allow"
+    }
+  },
+  "indexingPolicy": "allow",
+  "fw": false
+}

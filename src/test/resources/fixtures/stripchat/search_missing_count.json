@@ -1,0 +1,10 @@
+{
+  "groups": {
+    "username": {
+      "models": [],
+      "fw": false
+    }
+  },
+  "indexingPolicy": "allow",
+  "fw": false
+}

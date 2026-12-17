@@ -1,0 +1,36 @@
+{
+  "groups": {
+    "activity": {
+      "models": [],
+      "totalCount": 0,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "interest": {
+      "models": [],
+      "totalCount": 0,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "tipMenu": {
+      "models": [],
+      "totalCount": 0,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "topic": {
+      "models": [],
+      "totalCount": 0,
+      "fw": false,
+      "indexingPolicy": "allow"
+    },
+    "username": {
+      "models": [],
+      "totalCount": 0,
+      "fw": false,
+      "indexingPolicy": "allow"
+    }
+  },
+  "indexingPolicy": "allow",
+  "fw": false
+}

@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "id": 1009,
+      "username": "PageTwoBabe",
+      "isLive": true,
+      "isOnline": true,
+      "status": "public",
+      "groupShowType": "",
+      "hlsPlaylist": "https://edge-hls.doppiocdn.media/hls/1009/master/1009_240p.m3u8",
+      "streamName": "1009",
+      "avatarUrl": "https://img.stripchat.test/1009-avatar.jpg",
+      "previewUrlThumbSmall": "https://img.stripchat.test/1009-small.jpg",
+      "previewUrlThumbBig": "https://img.stripchat.test/1009-big.jpg",
+      "viewersCount": 150
+    }
+  ],
+  "totalCount": 9500,
+  "filteredCount": 1000,
+  "hasRecommendedModels": false,
+  "updateTimestamp": 1760000000
+}
