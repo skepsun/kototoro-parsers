@@ -1,0 +1,11 @@
+{
+  "status": 1,
+  "msg": "登录成功",
+  "data": {
+    "token": "fake-user-token",
+    "user": {
+      "name": "测试用户",
+      "nickname": "测试用户"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status": 1,
+  "msg": "",
+  "data": {
+    "id": "12345",
+    "n": 3,
+    "manifest_method": "GET",
+    "streams": {
+      "main": "https://cdn.example.test/hls/no-auth.m3u8?token=fake-token"
+    },
+    "cdn": {
+      "m3u8Enabled": false,
+      "otherEnabled": false
+    }
+  }
+}

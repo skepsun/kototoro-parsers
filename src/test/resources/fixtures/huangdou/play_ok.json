@@ -1,0 +1,21 @@
+{
+  "status": 1,
+  "msg": "",
+  "data": {
+    "id": "12345",
+    "n": 2,
+    "manifest_method": "GET",
+    "streams": {
+      "main": "https://cdn.example.test/hls/test.m3u8?token=fake-token",
+      "hevc": "https://cdn.example.test/hls/test-hevc.m3u8?token=fake-token"
+    },
+    "cdn": {
+      "m3u8Enabled": true,
+      "otherEnabled": false,
+      "authKey": "x-cdn-auth",
+      "authValue": "fake-cdn-auth-value-123",
+      "app": "162",
+      "imgEnabled": false
+    }
+  }
+}
