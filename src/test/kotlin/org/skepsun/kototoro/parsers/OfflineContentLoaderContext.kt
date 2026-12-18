@@ -21,6 +21,7 @@ internal class OfflineContentLoaderContext(
 ) : ContentLoaderContext() {
     val requests = mutableListOf<String>()
     val browserActions = mutableListOf<String>()
+    var browserActionError: (() -> Throwable)? = null
     override val cookieJar: CookieJar = CookieJar.NO_COOKIES
     override val httpClient = OkHttpClient.Builder().addInterceptor { chain ->
         val url = chain.request().url.toString()
@@ -48,7 +49,7 @@ internal class OfflineContentLoaderContext(
     override fun newLinkResolver(link: HttpUrl): LinkResolver = error("Browser unavailable in offline tests")
     override fun requestBrowserAction(parser: ContentParser, url: String): Nothing {
         browserActions += url
-        throw UnsupportedOperationException("Browser unavailable in offline tests")
+        throw browserActionError?.invoke() ?: UnsupportedOperationException("Browser unavailable in offline tests")
     }
     @Deprecated("Provide a base url")
     override suspend fun evaluateJs(script: String): String? = error("JS unavailable in offline tests")

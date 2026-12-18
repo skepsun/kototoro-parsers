@@ -6,18 +6,31 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.skepsun.kototoro.parsers.Broken
 import org.skepsun.kototoro.parsers.ContentLoaderContextMock
 import org.skepsun.kototoro.parsers.OfflineContentLoaderContext
+import org.skepsun.kototoro.parsers.exception.CloudFlareProtectedException
 import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.ContentListFilter
+import org.skepsun.kototoro.parsers.model.ContentParserSource
 import org.skepsun.kototoro.parsers.model.SortOrder
+import java.io.IOException
 
 class SimpcityTest {
 
     private val parser = Simpcity(ContentLoaderContextMock)
+
+    private class ParserInteractionRequiredException(
+        val sourceName: String,
+        val url: String,
+    ) : Exception("Source $sourceName needs a browser action")
+
+    private class InteractiveActionRequiredException(val url: String) : IOException("Interactive required")
 
     private fun fixture(name: String): Document = Jsoup.parse(
         javaClass.getResourceAsStream("/fixtures/simpcity/$name")?.bufferedReader()?.use { it.readText() }
@@ -88,6 +101,63 @@ class SimpcityTest {
         assertThrows(ParseException::class.java) {
             runBlocking { SimpcityVideo(context).getListPage(1, SortOrder.UPDATED, ContentListFilter.EMPTY) }
         }
+        assertEquals(listOf(url), context.browserActions)
+    }
+
+    @Test
+    fun `video source is enabled on Android`() {
+        assertNull(SimpcityVideo::class.java.getAnnotation(Broken::class.java))
+    }
+
+    @Test
+    fun `filter tags keep the source of each Simpcity parser`() {
+        val home = "https://simpcity.cr/"
+        val forum = "https://simpcity.cr/forums/onlyfans.8/"
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(
+                home to "simpcity/filter-home.html",
+                forum to "simpcity/filter-forum.html",
+            ),
+        )
+        val regular = runBlocking { Simpcity(context).getFilterOptions() }
+        val video = runBlocking { SimpcityVideo(context).getFilterOptions() }
+        assertTrue(regular.availableTags.isNotEmpty())
+        assertTrue(regular.availableTags.all { it.source == ContentParserSource.SIMPCITY })
+        assertTrue(video.availableTags.isNotEmpty())
+        assertTrue(video.availableTags.all { it.source == ContentParserSource.SIMPCITY_VIDEO })
+        assertEquals(regular.availableTags.map { it.key }, video.availableTags.map { it.key })
+    }
+
+    @Test
+    fun `parser host interaction exception becomes a browser challenge with its cause preserved`() {
+        val url = "https://simpcity.cr/whats-new/"
+        val hostError = ParserInteractionRequiredException("SIMPCITY", url)
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(url to "simpcity/ddos-guard-challenge.html"),
+            responseCodes = mapOf(url to 403),
+        ).apply { browserActionError = { hostError } }
+        val error = assertThrows(CloudFlareProtectedException::class.java) {
+            runBlocking { Simpcity(context).getListPage(1, SortOrder.UPDATED, ContentListFilter.EMPTY) }
+        }
+        assertEquals(url, error.url)
+        assertSame(hostError, error.cause)
+        assertTrue(error.javaClass.name.contains("CloudFlareProtected", ignoreCase = true))
+        assertEquals(url, error.javaClass.getMethod("getUrl").invoke(error))
+        assertEquals(listOf(url), context.browserActions)
+    }
+
+    @Test
+    fun `Android interactive browser exception stays directly visible to the host`() {
+        val url = "https://simpcity.cr/whats-new/"
+        val hostError = InteractiveActionRequiredException(url)
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(url to "simpcity/ddos-guard-challenge.html"),
+            responseCodes = mapOf(url to 403),
+        ).apply { browserActionError = { hostError } }
+        val error = assertThrows(InteractiveActionRequiredException::class.java) {
+            runBlocking { Simpcity(context).getListPage(1, SortOrder.UPDATED, ContentListFilter.EMPTY) }
+        }
+        assertSame(hostError, error)
         assertEquals(listOf(url), context.browserActions)
     }
 

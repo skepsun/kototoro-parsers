@@ -5,13 +5,13 @@ import okhttp3.Request
 import org.jsoup.HttpStatusException
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import org.skepsun.kototoro.parsers.Broken
 import org.skepsun.kototoro.parsers.ContentLoaderContext
 import org.skepsun.kototoro.parsers.ContentParserAuthProvider
 import org.skepsun.kototoro.parsers.ContentSourceParser
 import org.skepsun.kototoro.parsers.config.ConfigKey
 import org.skepsun.kototoro.parsers.core.PagedContentParser
 import org.skepsun.kototoro.parsers.exception.AuthRequiredException
+import org.skepsun.kototoro.parsers.exception.CloudFlareProtectedException
 import org.skepsun.kototoro.parsers.exception.NotFoundException
 import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.ContentRating
@@ -50,7 +50,6 @@ internal class Simpcity(context: ContentLoaderContext) : SimpcityBaseParser(
     videoOnly = false,
 )
 
-@Broken("Under development")
 @ContentSourceParser("SIMPCITY_VIDEO", "SimpCity Video", "en", type = ContentType.HENTAI_VIDEO)
 internal class SimpcityVideo(context: ContentLoaderContext) : SimpcityBaseParser(
     context = context,
@@ -68,6 +67,12 @@ internal abstract class SimpcityBaseParser(
     private val replyChaptersKey = ConfigKey.Toggle("reply_chapters", "Reply Chapters (media posts)", false)
     override val authUrl: String
         get() = "https://$domain/login/"
+
+    // 标签携带 source，而 SIMPCITY 与 SIMPCITY_VIDEO 是两个不同来源，缓存不能跨实例共享。
+    private var cachedForumTags: Set<ContentTag>? = null
+    private var cachedHomeLabelTags: Set<ContentTag>? = null
+    private val cachedPrefixTags = HashMap<String, Set<ContentTag>>()
+    private var lastCacheTime = 0L
 
     override fun onCreateConfig(keys: MutableCollection<ConfigKey<*>>) {
         super.onCreateConfig(keys)
@@ -350,8 +355,7 @@ internal abstract class SimpcityBaseParser(
         val filteredMedia = selectMediaByMode(mediaAfterResolve)
         logDebug("getPages: mediaRaw=${media.size} mediaAfterResolve=${mediaAfterResolve.size} mediaFiltered=${filteredMedia.size}")
         if (filteredMedia.isEmpty()) {
-            context.requestBrowserAction(this, firstPageUrl)
-            return emptyList()
+            requestHostBrowserAction(firstPageUrl)
         }
 
         return filteredMedia.mapIndexed { index, item ->
@@ -422,12 +426,30 @@ internal abstract class SimpcityBaseParser(
     }
 
     /**
+     * 将宿主的浏览器验证请求转成双端可识别的异常。
+     * Android 保留原始 InteractiveActionRequiredException；parser-host 则包装成
+     * CloudFlareProtectedException，供 iOS / 桌面折叠为 CHALLENGE_REQUIRED。
+     */
+    private fun requestHostBrowserAction(url: String): Nothing {
+        try {
+            context.requestBrowserAction(this, url)
+        } catch (e: Exception) {
+            if (e is UnsupportedOperationException ||
+                e.javaClass.name.contains("InteractiveActionRequired", ignoreCase = true)
+            ) {
+                throw e
+            }
+            throw CloudFlareProtectedException(url, e)
+        }
+    }
+
+    /**
      * 交给宿主浏览器完成 DDoS-Guard 验证。没有浏览器能力的环境（CLI、测试）里
      * requestBrowserAction 会抛 UnsupportedOperationException，这里退化成可读的解析错误。
      */
     private fun requestBrowserVerification(url: String): Nothing {
         try {
-            context.requestBrowserAction(this, url)
+            requestHostBrowserAction(url)
         } catch (e: UnsupportedOperationException) {
             throw ParseException(
                 "SimpCity 被 DDoS-Guard 浏览器验证拦截：请在应用内打开本源，完成验证后再试",
@@ -1538,10 +1560,6 @@ internal abstract class SimpcityBaseParser(
                 "script[src*='/.well-known/ddos-guard/'], " +
                 "link[href*='/.well-known/ddos-guard/']"
 
-        private var cachedForumTags: Set<ContentTag>? = null
-        private var cachedHomeLabelTags: Set<ContentTag>? = null
-        private val cachedPrefixTags = HashMap<String, Set<ContentTag>>()
-        private var lastCacheTime = 0L
         private const val CACHE_TTL = 3600_000L // 1 hour
     }
 }
