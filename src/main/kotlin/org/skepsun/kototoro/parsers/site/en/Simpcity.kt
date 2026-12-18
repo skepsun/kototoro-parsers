@@ -1,10 +1,13 @@
 package org.skepsun.kototoro.parsers.site.en
 
 import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import org.jsoup.HttpStatusException
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import org.json.JSONObject
 import org.skepsun.kototoro.parsers.ContentLoaderContext
 import org.skepsun.kototoro.parsers.ContentParserAuthProvider
 import org.skepsun.kototoro.parsers.ContentSourceParser
@@ -468,9 +471,9 @@ internal abstract class SimpcityBaseParser(
         
         // 针对 Bunkr/Turbo 站群的特殊 Referer 策略
         val referer = when {
-            videoDomain.contains("bunkr") || videoDomain.contains("turbo") || videoUrl.contains("gigachad-cdn") -> {
-                if (videoDomain.contains("turbo")) "https://turbo.cr/" else "https://bunkr.cr/"
-            }
+            videoDomain.contains("turbo") -> "https://turbo.cr/"
+            videoUrl.contains("gigachad-cdn") || videoDomain.contains("cyberdrop") -> "https://cyberdrop.cr/"
+            videoDomain.contains("bunkr") -> "https://bunkr.cr/"
             else -> threadUrl ?: "https://$videoDomain/"
         }
         headers["Referer"] = referer
@@ -1220,6 +1223,11 @@ internal abstract class SimpcityBaseParser(
             }
             fun enqueueVariants(base: String) {
                 enqueue(base)
+                if (isCyberdropHost(base)) {
+                    // CyberDrop 只有 /f/（以及会改写的 /e/），其它变体只会 404。
+                    if (base.contains("/e/")) enqueue(base.replace("/e/", "/f/"))
+                    return
+                }
                 if (base.contains("/embed/")) {
                     enqueue(base.replace("/embed/", "/v/"))
                     enqueue(base.replace("/embed/", "/d/"))
@@ -1240,26 +1248,52 @@ internal abstract class SimpcityBaseParser(
             val candidate = pending.removeFirst()
             val currentHost = domainOf(candidate)
             logDebug("Visiting candidate: $candidate (host: $currentHost)")
+
+            // CyberDrop 文件页的视频地址只由 API 下发，并且 URL 没有扩展名。
+            if (isCyberdropHost(candidate)) {
+                val fileId = CYBERDROP_FILE_REGEX.find(candidate)?.groupValues?.getOrNull(1)
+                if (fileId != null) {
+                    resolveCyberdropDirectLink(fileId)?.let { direct ->
+                        logDebug("Found direct link via CyberDrop file API: $direct")
+                        links += direct
+                    }
+                    continue
+                }
+            }
+
+            // 旧版 Bunkr 跳转页不执行脚本，直接按文件 id 走新版 API 解析。
+            if (isBunkrHost(candidate)) {
+                val fileId = BUNKR_FILE_ID_REGEX.find(candidate)?.groupValues?.getOrNull(1)
+                if (fileId != null) {
+                    resolveBunkrFileById(fileId)?.let { direct ->
+                        logDebug("Found direct link via Bunkr file API: $direct")
+                        links += direct
+                    }
+                    continue
+                }
+            }
             
             if (isTrueVideoUrl(candidate)) {
                 logDebug("Candidate is already a direct link: $candidate")
                 links += candidate
-                // Even if it's a direct link, sometimes it's also a landing page (Bunkr), so we continue to parse it
+                // Bunkr/Turbo 主域名上的 .mp4 可能仍是落地页，继续解析；CDN 直链无需再 GET 整段视频。
+                if (!isLikelyLandingPageUrl(candidate)) {
+                    continue
+                }
             }
             
-            // Try signing for Turbo (Bunkr doesn't seem to have a public /api/sign like Turbo)
-            if (candidate.contains("turbo.cr")) {
+            // Turbo 的旧入口（turbovid.cr / saint.to）共用 turbo.cr 的签名 API。
+            if (isTurboHost(candidate)) {
                 val videoId = Regex("/(?:v|embed|f|d|i)/([^/?#.]+)").find(candidate)?.groupValues?.getOrNull(1)
                 if (videoId != null && videoId.length > 5) {
                     runCatching {
-                        val videoHost = domainOf(candidate)
-                        val signUrl = "https://$videoHost/api/sign?v=$videoId"
+                        val signUrl = "https://turbo.cr/api/sign?v=$videoId"
                         logDebug("Attempting API sign: $signUrl")
                         val json = webClient.httpGet(signUrl, getRequestHeaders().newBuilder().set("Referer", candidate).build()).body?.string().orEmpty()
-                        if (json.contains("\"success\":true") && (json.contains("\"url\":") || json.contains("\"link\":"))) {
-                            val direct = json.substringAfter("\"url\":\"").substringBefore("\"")
-                                .ifBlank { json.substringAfter("\"link\":\"").substringBefore("\"") }
-                            if (direct.isNotEmpty() && isTrueVideoUrl(direct)) {
+                        val payload = JSONObject(json)
+                        if (payload.optBoolean("success") && (payload.has("url") || payload.has("link"))) {
+                            val direct = payload.optString("url").ifBlank { payload.optString("link") }
+                            if (direct.isNotBlank() && isTrueVideoUrl(direct)) {
                                 logDebug("Found direct link via API: $direct")
                                 links += direct
                             }
@@ -1268,18 +1302,34 @@ internal abstract class SimpcityBaseParser(
                 }
             }
 
-            val resp = webClient.httpGet(candidate, getRequestHeaders())
+            // CyberDrop 专辑页默认由 JS 渲染，加 ?nojs 让服务端输出可解析的 /f/ 链接。
+            val fetchUrl = if (isCyberdropHost(candidate) && candidate.contains("/a/") && !candidate.contains("nojs")) {
+                if (candidate.contains('?')) "$candidate&nojs" else "$candidate?nojs"
+            } else {
+                candidate
+            }
+            val resp = try {
+                webClient.httpGet(fetchUrl, getRequestHeaders())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // 某些 Bunkr 镜像不提供 /embed/ 等变体；单个变体失败不能丢掉其它变体已发现的结果。
+                logDebug("Candidate $candidate failed: ${e.message}")
+                continue
+            }
             if (!resp.isSuccessful) {
                 logDebug("Candidate $candidate failed with status: ${resp.code}")
                 continue
             }
             val doc = resp.parseHtml()
             logDebug("Candidate $candidate returned doc with title: ${doc.title()}")
+            val isKnownHostFilePage = !candidate.contains("/a/") &&
+                (isBunkrHost(candidate) || isTurboHost(candidate) || isCyberdropHost(candidate))
             
             // Album handling: capture all items in an album
             doc.select("a[href*='/f/'], a[href*='/i/'], a[href*='/v/']").forEach { a ->
                 val href = a.attrOrNull("href")?.toAbsoluteUrlOrNull(host) ?: return@forEach
-                if (href.contains("/a/") || candidate.contains("/a/")) {
+                if ((!isKnownHostFilePage && href.contains("/a/")) || candidate.contains("/a/")) {
                      enqueueVariants(href)
                 }
             }
@@ -1322,25 +1372,112 @@ internal abstract class SimpcityBaseParser(
                     links += scriptUrl
                 }
             }
-            doc.select("a[href*='/v/'], a[href*='/f/'], a[href*='/d/'], a[href*='/embed/'], a[href*='/a/'], a[href*='/i/']").forEach { a ->
-                val href = a.attrOrNull("href")?.toAbsoluteUrlOrNull(currentHost) ?: return@forEach
-                if (isExternalVideoHostUrl(href)) {
-                    enqueueVariants(href)
+            if (!isKnownHostFilePage) {
+                doc.select("a[href*='/v/'], a[href*='/f/'], a[href*='/d/'], a[href*='/embed/'], a[href*='/a/'], a[href*='/i/']").forEach { a ->
+                    val href = a.attrOrNull("href")?.toAbsoluteUrlOrNull(currentHost) ?: return@forEach
+                    if (isExternalVideoHostUrl(href)) {
+                        enqueueVariants(href)
+                    }
                 }
             }
             
-            // Bunkr specific: Find file id for direct download
-            doc.select("[data-file-id]").forEach { el ->
-                val fileId = el.attr("data-file-id")
-                if (fileId.isNotBlank() && fileId.all { it.isDigit() }) {
-                    val direct = "https://get.bunkrr.su/file/$fileId"
-                    links += direct
-                    logDebug("Found Bunkr direct download link: $direct")
+            // Bunkr specific: page 里没有 jsCDN 时，用 data-file-id 走新版 API 兜底。
+            if (links.isEmpty()) {
+                val fileId = doc.selectFirst("[data-file-id]")?.attr("data-file-id")
+                if (fileId != null && fileId.isNotBlank() && fileId.all { it.isDigit() }) {
+                    resolveBunkrFileById(fileId)?.let { direct ->
+                        links += direct
+                        logDebug("Found Bunkr direct link via file API: $direct")
+                    }
                 }
             }
         }
-        links.toList()
+        val resolved = links.toList()
+        if (isBunkrHost(url)) {
+            // Bunkr 新版 CDN 必须附带 glb-apisign 签发的 token/ex，否则播放器会收到 403。
+            resolved.map { signBunkrDirectLink(it) }
+        } else {
+            resolved
+        }
         }.getOrElse { emptyList() }
+    }
+
+    private suspend fun resolveBunkrFileById(fileId: String): String? {
+        val headers = getRequestHeaders().newBuilder()
+            .set("Accept", "application/json")
+            .set("Referer", "https://dl.bunkr.cr/")
+            .set("Origin", "https://dl.bunkr.cr")
+            .build()
+        return runCatching {
+            val response = webClient.httpPost(
+                "https://dl.bunkr.cr/api/_001_v2".toHttpUrl(),
+                JSONObject().put("id", fileId),
+                headers,
+            )
+            val json = JSONObject(response.body?.string().orEmpty())
+            val mediaHost = json.optString("mediafiles").trimEnd('/')
+            val path = json.optString("path")
+            if (mediaHost.isBlank() || path.isBlank()) return@runCatching null
+            "$mediaHost/${path.trimStart('/')}"
+        }.onFailure {
+            logDebug("Bunkr file API failed for $fileId: ${it.message}")
+        }.getOrNull()
+    }
+
+    private suspend fun signBunkrDirectLink(url: String): String {
+        val httpUrl = url.toHttpUrlOrNull() ?: return url
+        if (httpUrl.queryParameter("token") != null) return url
+        val signUrl = "https://glb-apisign.cdn.cr/sign?path=${httpUrl.encodedPath.urlEncoded()}"
+        val headers = getRequestHeaders().newBuilder()
+            .set("Accept", "application/json")
+            .set("Referer", "https://dl.bunkr.cr/")
+            .set("Origin", "https://dl.bunkr.cr")
+            .build()
+        return runCatching {
+            val response = webClient.httpGet(signUrl, headers)
+            val json = JSONObject(response.body?.string().orEmpty())
+            val token = json.optString("token")
+            if (token.isBlank()) return@runCatching url
+            httpUrl.newBuilder()
+                .addQueryParameter("token", token)
+                .also { builder ->
+                    val ex = json.optLong("ex")
+                    if (ex > 0L) builder.addQueryParameter("ex", ex.toString())
+                }
+                .build()
+                .toString()
+        }.onFailure {
+            logDebug("Bunkr sign failed for $url: ${it.message}")
+        }.getOrDefault(url)
+    }
+
+    private suspend fun resolveCyberdropDirectLink(fileId: String): String? {
+        val headers = getRequestHeaders().newBuilder()
+            .set("Accept", "application/json")
+            .set("Referer", "https://cyberdrop.cr/f/$fileId")
+            .build()
+        return runCatching {
+            val response = webClient.httpGet("https://api.cyberdrop.cr/api/file/auth/$fileId", headers)
+            val direct = JSONObject(response.body?.string().orEmpty()).optString("url")
+            direct.takeIf { it.isNotBlank() }
+        }.onFailure {
+            logDebug("CyberDrop file API failed for $fileId: ${it.message}")
+        }.getOrNull()
+    }
+
+    private fun isBunkrHost(url: String): Boolean {
+        val host = domainOf(url).lowercase(Locale.ROOT)
+        return host.contains("bunkr") || host == "cdn.cr" || host.endsWith(".cdn.cr")
+    }
+
+    private fun isCyberdropHost(url: String): Boolean {
+        val host = domainOf(url)
+        return host.contains("cyberdrop", ignoreCase = true) || host.contains("gigachad-cdn", ignoreCase = true)
+    }
+
+    private fun isTurboHost(url: String): Boolean {
+        val host = domainOf(url)
+        return host.contains("turbo", ignoreCase = true) || host.contains("saint", ignoreCase = true)
     }
 
     private fun pageIndex(path: String): Int {
@@ -1379,7 +1516,9 @@ internal abstract class SimpcityBaseParser(
 
     private fun isExternalVideoHostUrl(url: String): Boolean {
         val lower = url.lowercase(Locale.ROOT)
-        return VIDEO_HOST_REGEX.containsMatchIn(lower) || lower.contains("gigachad-cdn")
+        return VIDEO_HOST_REGEX.containsMatchIn(lower) ||
+            lower.contains("gigachad-cdn") ||
+            (lower.contains(".cdn.cr/") && VIDEO_URL_REGEX.containsMatchIn(lower))
     }
 
     private fun isTrueVideoUrl(url: String): Boolean {
@@ -1545,6 +1684,9 @@ internal abstract class SimpcityBaseParser(
         private val STYLE_URL_REGEX = Regex("""background-image\s*:\s*url\(([^)]+)\)""", RegexOption.IGNORE_CASE)
         private val VIDEO_HOST_REGEX =
             Regex("""https?://(?:www\.)?[^/\s]*(?:bunkr|turbo|cyberdrop|saint)[^/\s]*/""", RegexOption.IGNORE_CASE)
+        private val BUNKR_FILE_ID_REGEX = Regex("""/file/(\d+)(?:$|[/?#])""", RegexOption.IGNORE_CASE)
+        private val CYBERDROP_FILE_REGEX =
+            Regex("""(?:/f/|/e/|/api/file/d/)([A-Za-z0-9_-]+)""", RegexOption.IGNORE_CASE)
         private val DOMAIN_FROM_URL_REGEX = Regex("""^https?://([^/]+)""", RegexOption.IGNORE_CASE)
         private val SEARCH_RESULT_ID_REGEX = Regex("""/search/(\d+)$""", RegexOption.IGNORE_CASE)
         private val NON_ALNUM_REGEX = Regex("""[^a-z0-9]+""", RegexOption.IGNORE_CASE)

@@ -16,8 +16,11 @@ import org.skepsun.kototoro.parsers.ContentLoaderContextMock
 import org.skepsun.kototoro.parsers.OfflineContentLoaderContext
 import org.skepsun.kototoro.parsers.exception.CloudFlareProtectedException
 import org.skepsun.kototoro.parsers.exception.ParseException
+import org.skepsun.kototoro.parsers.model.Content
+import org.skepsun.kototoro.parsers.model.ContentChapter
 import org.skepsun.kototoro.parsers.model.ContentListFilter
 import org.skepsun.kototoro.parsers.model.ContentParserSource
+import org.skepsun.kototoro.parsers.model.RATING_UNKNOWN
 import org.skepsun.kototoro.parsers.model.SortOrder
 import java.io.IOException
 
@@ -159,6 +162,192 @@ class SimpcityTest {
         }
         assertSame(hostError, error)
         assertEquals(listOf(url), context.browserActions)
+    }
+
+    @Test
+    fun `Bunkr video chapter resolves to a signed direct link`() {
+        val threadUrl = "https://simpcity.cr/threads/example-video.12345/"
+        val bunkrPage = "https://bunkr.cr/f/example"
+        val fixtures = mutableMapOf(
+            threadUrl to "simpcity/video-thread.html",
+            "https://glb-apisign.cdn.cr/sign?path=%2Fstorage%2Fmedia%2Fexample-video.mp4" to
+                "simpcity/bunkr-sign.json",
+        )
+        listOf("/f/", "/v/", "/d/", "/embed/").forEach { path ->
+            fixtures[bunkrPage.replace("/f/", path)] = "simpcity/bunkr-file.html"
+        }
+        val context = OfflineContentLoaderContext(
+            fixtures,
+            responseCodes = mapOf(bunkrPage.replace("/f/", "/embed/") to 404),
+        )
+        val parser = SimpcityVideo(context)
+        val content = Content(
+            id = 1L,
+            title = "Example Video Thread",
+            altTitles = emptySet(),
+            url = "/threads/example-video.12345/",
+            publicUrl = threadUrl,
+            rating = RATING_UNKNOWN,
+            contentRating = null,
+            coverUrl = null,
+            tags = emptySet(),
+            state = null,
+            authors = emptySet(),
+            source = ContentParserSource.SIMPCITY_VIDEO,
+        )
+        val details = runBlocking { parser.getDetails(content) }
+        val chapter = details.chapters.orEmpty().single()
+        assertTrue(chapter.url.endsWith("|$bunkrPage"))
+
+        val pages = runBlocking { parser.getPages(chapter) }
+        assertEquals(1, pages.size)
+        assertEquals(
+            "https://c1fr-b.cdn.cr/storage/media/example-video.mp4?token=test-token&ex=1797591838",
+            pages.single().url,
+        )
+        assertTrue(context.requests.any { it.contains("glb-apisign.cdn.cr/sign") })
+        assertTrue(context.requests.none { it.contains("get.bunkrr.su") })
+    }
+
+    @Test
+    fun `Bunkr file id fallback resolves through the media API before signing`() {
+        val bunkrPage = "https://bunkr.cr/f/example"
+        val fixtures = mutableMapOf(
+            "https://dl.bunkr.cr/api/_001_v2" to "simpcity/bunkr-api.json",
+            "https://glb-apisign.cdn.cr/sign?path=%2Fstorage%2Fmedia%2Fexample-video.mp4" to
+                "simpcity/bunkr-sign.json",
+        )
+        listOf("/f/", "/v/", "/d/", "/embed/").forEach { path ->
+            fixtures[bunkrPage.replace("/f/", path)] = "simpcity/bunkr-file-id.html"
+        }
+        val context = OfflineContentLoaderContext(fixtures)
+        val chapter = ContentChapter(
+            id = 1L,
+            title = "Video 1",
+            number = 1f,
+            volume = 0,
+            url = "video_url:/threads/example-video.12345/|$bunkrPage",
+            scanlator = null,
+            uploadDate = 0L,
+            branch = null,
+            source = ContentParserSource.SIMPCITY_VIDEO,
+        )
+        val pages = runBlocking { SimpcityVideo(context).getPages(chapter) }
+        assertEquals(1, pages.size)
+        assertEquals(
+            "https://c2ab-b.cdn.cr/storage/media/example-video.mp4?token=test-token&ex=1797591838",
+            pages.single().url,
+        )
+        assertEquals(1, context.requests.count { it == "https://dl.bunkr.cr/api/_001_v2" })
+    }
+
+    @Test
+    fun `direct Bunkr CDN link is still signed before playback`() {
+        val cdnUrl = "https://c1fr-b.cdn.cr/storage/media/example-video.mp4"
+        val context = OfflineContentLoaderContext(
+            mapOf(
+                "https://glb-apisign.cdn.cr/sign?path=%2Fstorage%2Fmedia%2Fexample-video.mp4" to
+                    "simpcity/bunkr-sign.json",
+            ),
+        )
+        val chapter = ContentChapter(
+            id = 1L,
+            title = "Video 1",
+            number = 1f,
+            volume = 0,
+            url = "video_url:/threads/example-video.12345/|$cdnUrl",
+            scanlator = null,
+            uploadDate = 0L,
+            branch = null,
+            source = ContentParserSource.SIMPCITY_VIDEO,
+        )
+        val pages = runBlocking { SimpcityVideo(context).getPages(chapter) }
+        assertEquals(
+            "$cdnUrl?token=test-token&ex=1797591838",
+            pages.single().url,
+        )
+    }
+
+    @Test
+    fun `legacy Turbo host uses turbo cr sign API and decodes escaped query separators`() {
+        val page = "https://turbovid.cr/d/E-26dWKftfB"
+        val context = OfflineContentLoaderContext(
+            mapOf(
+                page to "simpcity/turbo-embed.html",
+                "https://turbo.cr/api/sign?v=E-26dWKftfB" to "simpcity/turbo-sign.json",
+            ),
+        )
+        val chapter = ContentChapter(
+            id = 1L,
+            title = "Video 1",
+            number = 1f,
+            volume = 0,
+            url = "video_url:/threads/example-video.12345/|$page",
+            scanlator = null,
+            uploadDate = 0L,
+            branch = null,
+            source = ContentParserSource.SIMPCITY_VIDEO,
+        )
+        val pages = runBlocking { SimpcityVideo(context).getPages(chapter) }
+        assertEquals(
+            "https://dl100.turbocdn.st/turbo/data/E-26dWKftfB.mp4?exp=1797592475&token=abc&fn=Example+Video.mp4",
+            pages.single().url,
+        )
+    }
+
+    @Test
+    fun `Cyberdrop file resolves through auth API with the CDN referer`() {
+        val page = "https://cyberdrop.cr/f/abc123"
+        val context = OfflineContentLoaderContext(
+            mapOf(
+                "https://api.cyberdrop.cr/api/file/auth/abc123" to "simpcity/cyberdrop-auth.json",
+            ),
+        )
+        val chapter = ContentChapter(
+            id = 1L,
+            title = "Video 1",
+            number = 1f,
+            volume = 0,
+            url = "video_url:/threads/example-video.12345/|$page",
+            scanlator = null,
+            uploadDate = 0L,
+            branch = null,
+            source = ContentParserSource.SIMPCITY_VIDEO,
+        )
+        val pages = runBlocking { SimpcityVideo(context).getPages(chapter) }
+        assertEquals(
+            "https://k1-cd.cdn.gigachad-cdn.ru/api/file/d/abc123?token=signed-token",
+            pages.single().url,
+        )
+        assertEquals("https://cyberdrop.cr/", pages.single().headers?.get("Referer"))
+    }
+
+    @Test
+    fun `Cyberdrop album requests nojs page and resolves its file links`() {
+        val albumUrl = "https://cyberdrop.cr/a/album123"
+        val context = OfflineContentLoaderContext(
+            mapOf(
+                "$albumUrl?nojs" to "simpcity/cyberdrop-album.html",
+                "https://api.cyberdrop.cr/api/file/auth/abc123" to "simpcity/cyberdrop-auth.json",
+            ),
+        )
+        val chapter = ContentChapter(
+            id = 1L,
+            title = "Video 1",
+            number = 1f,
+            volume = 0,
+            url = "video_url:/threads/example-video.12345/|$albumUrl",
+            scanlator = null,
+            uploadDate = 0L,
+            branch = null,
+            source = ContentParserSource.SIMPCITY_VIDEO,
+        )
+        val pages = runBlocking { SimpcityVideo(context).getPages(chapter) }
+        assertEquals(
+            listOf("https://k1-cd.cdn.gigachad-cdn.ru/api/file/d/abc123?token=signed-token"),
+            pages.map { it.url },
+        )
+        assertTrue(context.requests.contains("$albumUrl?nojs"))
     }
 
     @Test
