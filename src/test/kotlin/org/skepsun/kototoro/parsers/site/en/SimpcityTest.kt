@@ -1,6 +1,9 @@
 package org.skepsun.kototoro.parsers.site.en
 
 import kotlinx.coroutines.runBlocking
+import okhttp3.Cookie
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
 import org.jsoup.HttpStatusException
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -14,6 +17,7 @@ import org.junit.jupiter.api.Test
 import org.skepsun.kototoro.parsers.Broken
 import org.skepsun.kototoro.parsers.ContentLoaderContextMock
 import org.skepsun.kototoro.parsers.OfflineContentLoaderContext
+import org.skepsun.kototoro.parsers.exception.AuthRequiredException
 import org.skepsun.kototoro.parsers.exception.CloudFlareProtectedException
 import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.Content
@@ -63,6 +67,43 @@ class SimpcityTest {
             "https://simpcity.cr/",
         )
         assertFalse(parser.isDDoSGuardChallenge(200, "ddos-guard", mention))
+    }
+
+    @Test
+    fun `passed forum page is never a challenge even when it mentions DDoS-Guard`() {
+        val page = Jsoup.parse(
+            """<html data-template="thread_view"><head><title>DDoS-Guard bypass talk | SimpCity</title>
+               <script src="/.well-known/ddos-guard/check?context=free_splash"></script></head>
+               <body><div class="p-body">thread body</div></body></html>""",
+            "https://simpcity.cr/",
+        )
+        assertFalse(parser.isDDoSGuardChallenge(200, "ddos-guard", page))
+        assertFalse(parser.isDDoSGuardChallenge(403, "ddos-guard", page))
+    }
+
+    @Test
+    fun `logged-in thread without media fails plainly instead of asking for browser verification`() {
+        val threadUrl = "https://simpcity.cr/threads/example-text.12345/"
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(threadUrl to "simpcity/text-thread.html"),
+            cookieJar = loggedInCookies,
+        )
+        assertThrows(ParseException::class.java) {
+            runBlocking { Simpcity(context).getPages(chapter("/threads/example-text.12345/")) }
+        }
+        assertTrue(context.browserActions.isEmpty())
+    }
+
+    @Test
+    fun `guest thread without media asks for login instead of browser verification`() {
+        val threadUrl = "https://simpcity.cr/threads/example-text.12345/"
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(threadUrl to "simpcity/text-thread.html"),
+        )
+        assertThrows(AuthRequiredException::class.java) {
+            runBlocking { Simpcity(context).getPages(chapter("/threads/example-text.12345/")) }
+        }
+        assertTrue(context.browserActions.isEmpty())
     }
 
     @Test
@@ -378,4 +419,23 @@ class SimpcityTest {
         assertEquals(listOf(url), context.requests)
         assertTrue(context.browserActions.isEmpty())
     }
+
+    private val loggedInCookies = object : CookieJar {
+        override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) = Unit
+        override fun loadForRequest(url: HttpUrl): List<Cookie> = listOf(
+            Cookie.Builder().domain(url.host).name("xf_user").value("1%2Ctoken").build(),
+        )
+    }
+
+    private fun chapter(url: String) = ContentChapter(
+        id = 1L,
+        title = "Thread",
+        number = 1f,
+        volume = 0,
+        url = url,
+        scanlator = null,
+        uploadDate = 0L,
+        branch = null,
+        source = ContentParserSource.SIMPCITY,
+    )
 }
