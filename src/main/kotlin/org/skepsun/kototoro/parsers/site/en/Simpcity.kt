@@ -358,7 +358,10 @@ internal abstract class SimpcityBaseParser(
         val filteredMedia = selectMediaByMode(mediaAfterResolve)
         logDebug("getPages: mediaRaw=${media.size} mediaAfterResolve=${mediaAfterResolve.size} mediaFiltered=${filteredMedia.size}")
         if (filteredMedia.isEmpty()) {
-            requestHostBrowserAction(firstPageUrl)
+            // 页面已正常取回（挑战页在 fetchPage 里就会被拦下），这里只是没解析到媒体，不是验证问题。
+            // 不再要求宿主打开验证页：iOS 会把它折叠成 CHALLENGE_REQUIRED，登录后重试也永远过不去。
+            if (!isAuthorized()) throw AuthRequiredException(source)
+            throw ParseException("SimpCity: no images or videos found in this thread", firstPageUrl)
         }
 
         return filteredMedia.mapIndexed { index, item ->
@@ -415,17 +418,18 @@ internal abstract class SimpcityBaseParser(
 
     /**
      * DDoS-Guard 挑战页特征：标题为 DDoS-Guard，或带有其专属脚本 / data-ddg-origin 标记。
-     * 仅凭 `server: ddos-guard` 不够——正常放行的页面也带这个头，所以 403/503 时还要确认
-     * 页面上没有 XenForo 页面骨架，避免把站点自己的权限错误页误判为挑战页。
+     * 挑战页没有 XenForo 页面骨架；只要骨架在，说明站点已经放行，标题里提到 DDoS-Guard 的帖子、
+     * 正常页面里注入的 DDoS-Guard 脚本、站点自己的 403 权限错误页都不能当挑战页，否则已登录用户也会被要求验证。
+     * 仅凭 `server: ddos-guard` 也不够——正常放行的页面同样带这个头。
      */
     internal fun isDDoSGuardChallenge(code: Int, server: String?, doc: Document): Boolean {
+        if (doc.selectFirst(XENFORO_PAGE_SELECTOR) != null) return false
         if (doc.title().contains("ddos-guard", ignoreCase = true)) return true
         if (doc.selectFirst(DDOS_GUARD_CHALLENGE_SELECTOR) != null) return true
         val challengeStatus = code == HttpURLConnection.HTTP_FORBIDDEN ||
             code == HttpURLConnection.HTTP_UNAVAILABLE
         val servedByDDoSGuard = server?.contains("ddos-guard", ignoreCase = true) == true
-        return challengeStatus && servedByDDoSGuard &&
-            doc.selectFirst("html[data-template], .p-body, .p-nav") == null
+        return challengeStatus && servedByDDoSGuard
     }
 
     /**
@@ -1696,6 +1700,7 @@ internal abstract class SimpcityBaseParser(
         private const val MAX_ALL_PAGES_SCAN = 20
         private const val MAX_REPLY_CHAPTER_SCAN_PAGES = 20
         private const val MAX_REPLY_CHAPTER_COUNT = 500
+        private const val XENFORO_PAGE_SELECTOR = "html[data-template], .p-body, .p-nav"
         private const val DDOS_GUARD_CHALLENGE_SELECTOR =
             "body[data-ddg-origin], " +
                 "script[src*='check.ddos-guard.net'], " +

@@ -18,11 +18,11 @@ internal class OfflineContentLoaderContext(
     private val responseCodes: Map<String, Int> = emptyMap(),
     private val responseTypes: Map<String, String> = emptyMap(),
     private val transformBody: (Request, String) -> String = { _, body -> body },
+    override val cookieJar: CookieJar = CookieJar.NO_COOKIES,
 ) : ContentLoaderContext() {
     val requests = mutableListOf<String>()
     val browserActions = mutableListOf<String>()
     var browserActionError: (() -> Throwable)? = null
-    override val cookieJar: CookieJar = CookieJar.NO_COOKIES
     override val httpClient = OkHttpClient.Builder().addInterceptor { chain ->
         val url = chain.request().url.toString()
         requests += url
