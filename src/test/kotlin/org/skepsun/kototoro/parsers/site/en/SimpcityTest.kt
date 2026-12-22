@@ -108,7 +108,7 @@ class SimpcityTest {
 
     @Test
     fun `403 challenge on list load triggers host browser verification`() {
-        val url = "https://simpcity.cr/whats-new/"
+        val url = "https://simpcity.cr/whats-new/posts/"
         val context = OfflineContentLoaderContext(
             fixtures = mapOf(url to "simpcity/ddos-guard-challenge.html"),
             responseCodes = mapOf(url to 403),
@@ -137,7 +137,7 @@ class SimpcityTest {
 
     @Test
     fun `video source shares the same challenge verification flow`() {
-        val url = "https://simpcity.cr/whats-new/"
+        val url = "https://simpcity.cr/whats-new/posts/"
         val context = OfflineContentLoaderContext(
             fixtures = mapOf(url to "simpcity/ddos-guard-challenge.html"),
             responseCodes = mapOf(url to 403),
@@ -174,7 +174,7 @@ class SimpcityTest {
 
     @Test
     fun `parser host interaction exception becomes a browser challenge with its cause preserved`() {
-        val url = "https://simpcity.cr/whats-new/"
+        val url = "https://simpcity.cr/whats-new/posts/"
         val hostError = ParserInteractionRequiredException("SIMPCITY", url)
         val context = OfflineContentLoaderContext(
             fixtures = mapOf(url to "simpcity/ddos-guard-challenge.html"),
@@ -192,7 +192,7 @@ class SimpcityTest {
 
     @Test
     fun `Android interactive browser exception stays directly visible to the host`() {
-        val url = "https://simpcity.cr/whats-new/"
+        val url = "https://simpcity.cr/whats-new/posts/"
         val hostError = InteractiveActionRequiredException(url)
         val context = OfflineContentLoaderContext(
             fixtures = mapOf(url to "simpcity/ddos-guard-challenge.html"),
@@ -393,7 +393,7 @@ class SimpcityTest {
 
     @Test
     fun `non-challenge 403 stays an HTTP error without opening browser`() {
-        val url = "https://simpcity.cr/whats-new/"
+        val url = "https://simpcity.cr/whats-new/posts/"
         val context = OfflineContentLoaderContext(
             fixtures = mapOf(url to "simpcity/normal-page.html"),
             responseCodes = mapOf(url to 403),
@@ -406,7 +406,7 @@ class SimpcityTest {
 
     @Test
     fun `normal page is fetched and parsed after challenge guard`() {
-        val url = "https://simpcity.cr/whats-new/"
+        val url = "https://simpcity.cr/whats-new/posts/"
         val context = OfflineContentLoaderContext(
             fixtures = mapOf(url to "simpcity/normal-page.html"),
         )
@@ -418,6 +418,57 @@ class SimpcityTest {
         assertEquals("/threads/example-thread.12345/", list[0].url)
         assertEquals(listOf(url), context.requests)
         assertTrue(context.browserActions.isEmpty())
+    }
+
+    @Test
+    fun `updated sort loads the 20-row New Posts list instead of the 6-row What's New landing page`() {
+        val url = "https://simpcity.cr/whats-new/posts/"
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(url to "simpcity/whats-new-posts-page1.html"),
+        )
+        val list = runBlocking {
+            Simpcity(context).getListPage(1, SortOrder.UPDATED, ContentListFilter.EMPTY)
+        }
+        assertEquals(20, list.size)
+        assertEquals("Whats New Thread 1001", list.first().title)
+        assertEquals("Whats New Thread 1020", list.last().title)
+        assertEquals(listOf(url), context.requests)
+    }
+
+    @Test
+    fun `New Posts pagination keeps the search id from the first page`() {
+        val firstPage = "https://simpcity.cr/whats-new/posts/"
+        val secondPage = "https://simpcity.cr/whats-new/posts/147034495/page-2"
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(
+                firstPage to "simpcity/whats-new-posts-page1.html",
+                secondPage to "simpcity/whats-new-posts-page2.html",
+            ),
+        )
+        val parser = Simpcity(context)
+        val page1 = runBlocking { parser.getListPage(1, SortOrder.UPDATED, ContentListFilter.EMPTY) }
+        val page2 = runBlocking { parser.getListPage(2, SortOrder.UPDATED, ContentListFilter.EMPTY) }
+        assertEquals(20, page1.size)
+        assertEquals("Whats New Thread 1021", page2.first().title)
+        assertEquals(listOf(firstPage, secondPage), context.requests)
+    }
+
+    @Test
+    fun `New Posts page 2 resolves the search id when requested directly`() {
+        val firstPage = "https://simpcity.cr/whats-new/posts/"
+        val secondPage = "https://simpcity.cr/whats-new/posts/147034495/page-2"
+        val context = OfflineContentLoaderContext(
+            fixtures = mapOf(
+                firstPage to "simpcity/whats-new-posts-page1.html",
+                secondPage to "simpcity/whats-new-posts-page2.html",
+            ),
+        )
+        val list = runBlocking {
+            Simpcity(context).getListPage(2, SortOrder.NEWEST, ContentListFilter.EMPTY)
+        }
+        assertEquals(20, list.size)
+        assertEquals("Whats New Thread 1021", list.first().title)
+        assertEquals(listOf(firstPage, secondPage), context.requests)
     }
 
     private val loggedInCookies = object : CookieJar {

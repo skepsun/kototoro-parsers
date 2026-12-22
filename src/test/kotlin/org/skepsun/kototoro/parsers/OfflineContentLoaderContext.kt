@@ -17,8 +17,8 @@ internal class OfflineContentLoaderContext(
     private val fixtures: Map<String, String> = emptyMap(),
     private val responseCodes: Map<String, Int> = emptyMap(),
     private val responseTypes: Map<String, String> = emptyMap(),
-    private val transformBody: (Request, String) -> String = { _, body -> body },
     override val cookieJar: CookieJar = CookieJar.NO_COOKIES,
+    private val transformBody: (Request, String) -> String = { _, body -> body },
 ) : ContentLoaderContext() {
     val requests = mutableListOf<String>()
     val browserActions = mutableListOf<String>()

@@ -76,6 +76,7 @@ internal abstract class SimpcityBaseParser(
     private var cachedHomeLabelTags: Set<ContentTag>? = null
     private val cachedPrefixTags = HashMap<String, Set<ContentTag>>()
     private var lastCacheTime = 0L
+    private var whatsNewPostsBaseUrl: String? = null
 
     override fun onCreateConfig(keys: MutableCollection<ConfigKey<*>>) {
         super.onCreateConfig(keys)
@@ -168,21 +169,28 @@ internal abstract class SimpcityBaseParser(
                 it.key.startsWith(PREFIX_KEY_PREFIX) ||
                 it.key.startsWith(LABEL_KEY_PREFIX)
         }
+        val isWhatsNewOrder = order == SortOrder.UPDATED || order == SortOrder.NEWEST ||
+            order == SortOrder.UPDATED_ASC || order == SortOrder.NEWEST_ASC
+        if (isWhatsNewOrder && !hasForumFilter && page > 1 && whatsNewPostsBaseUrl == null) {
+            primeWhatsNewPostsBaseUrl()
+        }
         val url = when {
             hasForumFilter -> {
                 val forumPath = selectedForumPath(filter) ?: DEFAULT_FORUM_PATH
                 val prefixIds = resolveSelectedPrefixIds(filter, forumPath)
                 buildForumListUrl(forumPath, page, order, prefixIds)
             }
-            order == SortOrder.UPDATED || order == SortOrder.NEWEST || order == SortOrder.UPDATED_ASC || order == SortOrder.NEWEST_ASC -> {
-                buildWhatsNewUrl(page)
-            }
+            isWhatsNewOrder -> buildWhatsNewPostsUrl(page)
             else -> {
                 buildTrendingUrl(page)
             }
         }
         logDebug("getListPage: page=$page order=$order url=$url tags=${filter.tags.size}")
-        val doc = fetchDocument(url)
+        val fetched = fetchPage(url)
+        val doc = fetched.document
+        if (isWhatsNewOrder && !hasForumFilter) {
+            rememberWhatsNewPostsBaseUrl(fetched.url, doc)
+        }
         logDocShape("getListPage.primary", doc)
         logPaginationState("getListPage.primary", doc, page)
         if (isLoginPage(doc)) {
@@ -391,6 +399,23 @@ internal abstract class SimpcityBaseParser(
      * 放行与否取决于浏览器验证。所有站内页面请求都走这里，统一识别挑战页并转交宿主浏览器验证。
      */
     private suspend fun fetchDocument(url: String): Document = fetchPage(url).document
+
+    private suspend fun primeWhatsNewPostsBaseUrl() {
+        val firstUrl = buildWhatsNewPostsUrl(1)
+        logDebug("getListPage: prime New Posts search id via $firstUrl")
+        val firstPage = fetchPage(firstUrl)
+        if (isLoginPage(firstPage.document)) throw AuthRequiredException(source)
+        rememberWhatsNewPostsBaseUrl(firstPage.url, firstPage.document)
+    }
+
+    private fun rememberWhatsNewPostsBaseUrl(finalUrl: String, doc: Document) {
+        val canonical = doc.selectFirst("link[rel='canonical'][href*='/whats-new/posts/']")?.absUrl("href")
+        val pagination = doc.selectFirst("a[href*='/whats-new/posts/'][href*='/page-']")?.absUrl("href")
+        val base = listOfNotNull(finalUrl, canonical, pagination)
+            .firstNotNullOfOrNull { WHATS_NEW_POSTS_BASE_REGEX.find(it)?.value }
+            ?: return
+        whatsNewPostsBaseUrl = base
+    }
 
     private suspend fun fetchPage(url: String): FetchedPage {
         val request = Request.Builder()
@@ -1114,12 +1139,10 @@ internal abstract class SimpcityBaseParser(
         }
     }
 
-    private fun buildWhatsNewUrl(page: Int): String {
-        return if (page <= 1) {
-            "https://$domain/whats-new/"
-        } else {
-            "https://$domain/whats-new/page-$page/"
-        }
+    private fun buildWhatsNewPostsUrl(page: Int): String {
+        if (page <= 1) return "https://$domain/whats-new/posts/"
+        val base = whatsNewPostsBaseUrl ?: return "https://$domain/whats-new/posts/"
+        return base.trimEnd('/') + "/page-$page"
     }
 
     private fun buildForumListUrl(forumPath: String, page: Int, order: SortOrder, prefixIds: List<String>): String {
@@ -1676,6 +1699,7 @@ internal abstract class SimpcityBaseParser(
 
         private val FORUM_ID_REGEX = Regex("/forums/[^/]+\\.\\d+/", RegexOption.IGNORE_CASE)
         private val FORUM_PAGE_REGEX = Regex("/page-\\d+/?$", RegexOption.IGNORE_CASE)
+        private val WHATS_NEW_POSTS_BASE_REGEX = Regex("""^https?://[^/]+/whats-new/posts/\d+/""", RegexOption.IGNORE_CASE)
         private val THREAD_SUFFIX_REGEX = Regex("/(unread|latest)/?$", RegexOption.IGNORE_CASE)
         private val PAGE_NUMBER_REGEX = Regex("/page-(\\d+)/", RegexOption.IGNORE_CASE)
         private val PREFIX_ID_REGEX = Regex("prefix_id(?:\\[[^\\]]*]|%5B\\d+%5D)?=(\\d+)", RegexOption.IGNORE_CASE)
