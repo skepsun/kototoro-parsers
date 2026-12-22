@@ -176,7 +176,9 @@ internal class Dm456(context: ContentLoaderContext) :
                 source = source,
             )
         }
-        return result
+        // 详情页的「倒序」只在前端反转 DOM，服务端返回的剧集顺序不保证固定。
+        // Kototoro 要求章节按阅读顺序（旧→新）提供，这里统一按集数稳定升序排列。
+        return result.sortedBy { it.number }
     }
 
     /** 列表卡片：`li.hl-list-item`，封面走懒加载的 `data-original` */

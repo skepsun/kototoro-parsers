@@ -143,6 +143,27 @@ class Dm456Test {
     }
 
     @Test
+    fun `chapters are returned in ascending episode order even when the DOM is reversed`() {
+        val doc = Jsoup.parse(
+            """
+            <ul class="hl-plays-list">
+                <li><a href="/player/17225-1-4/">第04集</a></li>
+                <li><a href="/player/17225-1-2/">第02集</a></li>
+                <li><a href="/player/17225-1-3/">第03集</a></li>
+                <li><a href="/player/17225-1-1/">第01集</a></li>
+            </ul>
+            """.trimIndent(),
+            BASE_URI,
+        )
+
+        val chapters = parser.parseChapters(doc)
+
+        assertEquals(listOf("第01集", "第02集", "第03集", "第04集"), chapters.map { it.title })
+        assertEquals(listOf("/player/17225-1-1/", "/player/17225-1-2/", "/player/17225-1-3/", "/player/17225-1-4/"),
+            chapters.map { it.url })
+    }
+
+    @Test
     fun `parse video url from player config`() {
         val url = parser.parseVideoUrl(html("player.html"), "https://www.dm456.com/player/17225-1-1/")
         assertEquals("https://v.lzcdn31.com/20261014/12670_f83a3012/index.m3u8", url)
