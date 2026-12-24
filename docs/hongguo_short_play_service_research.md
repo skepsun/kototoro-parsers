@@ -1,19 +1,23 @@
-# 红果短剧接入调研：直连不可行，改用 hongguo-web 网关（2026-11-06）
+# 红果短剧接入调研：直连播放不稳定，使用 hongguo-web 网关（2026-11-06，2026-12-24 复核直连）
 
-结论：**直连不可行，但接自建网关可行**。红果短剧（字节番茄系：真人短剧 / 漫剧 / AI 短剧）的
-数据与播放都在 App 侧做了签名与加密，纯 Kotlin 解析器无法稳定复刻；而开源网关
+结论：**签名可以在端侧实现，但播放受匿名设备限制，仍接自建网关**。红果短剧（字节番茄系：
+真人短剧 / 漫剧 / AI 短剧）的数据与播放都在 App 侧做了签名与加密。已有开源项目在端侧实现签名，
+2026-12-24 实测搜索、列表、分集可以直连，但同一台匿名设备取 7 次播放地址后就只得到空响应
+（见「一、为什么不直连」）。开源网关
 [hongguo-web](https://github.com/sunnysky123/hongguo-web)（v1.2.2，Node 18+、零第三方依赖）
 把「签名 → 取流 → spade 解密 → 剥 CENC 信令 → 按 Range 输出 mp4」整条链路做完，对外只有一组
 普通 JSON 接口。因此本仓库新增的 `HongguoDrama` 解析器**接的是这个网关**，不是红果 App。
 
-本文档的接口结论全部在本机实例（`PORT=8123`，2026-11-06）实测复核。
+网关接口的结论在本机实例（`PORT=8123`，2026-11-06）实测复核；直连的结论于 2026-12-24 用
+openhongguo CLI 0.4.2 实测。
 
 ## 结论速览
 
 | 项 | 实测结果 | 影响 |
 |---|---|---|
-| 直连 App 接口 | 需 6 个签名头（`x-gorgon` / `x-khronos` / `x-ladon` / `x-argus` / `x-helios` / `x-medusa`）+ `a_bogus`，搜索另需 `device_id` | ❌ 不在解析器里复刻签名 |
-| 播放地址 | 上游只给分轨加密 mp4（`spade_a` 解 content key + CENC 信令）；新分集仅 ByteVC2 | ❌ 客户端解不了 |
+| 直连 App 接口 | 需 6 个签名头（`x-gorgon` / `x-khronos` / `x-ladon` / `x-argus` / `x-helios` / `x-medusa`）+ `a_bogus`，搜索另需 `device_id`；已有开源端侧实现 | ⚠️ 可实现，但上游常改校验，不在解析器里维护 |
+| 直连播放配额 | 同一台匿名设备成功 7 次，第 8 次起为空响应（2026-12-24） | ❌ 不能稳定连续播放 |
+| 播放地址 | 上游只给分轨加密 mp4（`spade_a` 解 content key + CENC 信令）；新分集仅 ByteVC2 | ❌ `ContentPage` 传不了密钥，需要 App 端播放器支持 |
 | 网关接口鉴权 | 全部数据接口需 `x-api-key`；`/api-key` 免鉴权自动签发（实测无 key → 401） | ✅ 解析器首次请求自动取密钥 |
 | 列表 | `/browse` 真分页（`offset` + `session_id` 游标 + `next_offset`） | ✅ `PagedContentParser` |
 | 搜索 | `/search?q=` 可用（`魔神人生` → 3 条，含 100 集全集） | ✅ 真搜索 |
@@ -21,7 +25,7 @@
 | 体裁 | `short_play` / `comic_series` / `ai_series` 三个 `genre` | ✅ 只暴露这三种为标签 |
 | 上游风控 | 偶发 HTTP 200 + 空 body、同设备重复取流被判重 | ⚠️ 网关内部重试，解析器只做报错提示 |
 
-## 一、为什么不能直连
+## 一、为什么不直连
 
 上游 API 域 `api5-normal-sinfonlinea.fqnovel.com`（App 参数 `aid=8662`、`app_name=novelread`、
 `version_code=72232`），要点：
@@ -37,6 +41,35 @@
 
 以上任何一条都不是「换个 UA/加点 header」能解决的，且都涉及上游签名/加密算法，不适合塞进解析器。
 网关把这一层隔离掉，解析器只需处理 HTTP + JSON。
+
+### 直连复核（2026-12-24）
+
+用 [openhongguo](https://github.com/beilunyang/openhongguo) CLI 0.4.2（内置签名，不依赖签名服务）
+测试，全程只注册一台匿名设备，并拦截了 SDK 的自动换设备。
+
+| 项 | 实测结果 |
+|---|---|
+| 搜索、短剧 / 漫剧筛选、上新、分集 | 全部成功，每次 1.2～2.9 秒 |
+| 播放地址 | 前 7 次成功（7 部剧的第 1 集）；第 8 次起为空响应，之前成功的两集重试也一样 |
+| 限制范围 | 只影响播放接口；播放受限后，同一设备的搜索和分集仍正常 |
+| 片源 | 抽查 6 部，均有 360p～1080p，编码 `bytevc1`，加密 `cenc-aes-ctr` |
+| CDN | 支持 `Range`（`206 video/mp4`），不需要特殊请求头 |
+| 解密后的画面 | 未验证：下载片段前设备已受限 |
+
+- 7 次只是一台设备的结果，不是固定配额。openhongguo 的 README 称，服务端基本只给每台匿名设备
+  返回一次播放模型。
+- openhongguo 能连续播放，靠的是遇到空响应就注册新的匿名设备。这等于绕过服务端限制，
+  本仓库不采用。
+- 上游校验经常变化：openhongguo 在 2026-11-10、11-14、11-20 前后和 12-03 都有播放失效的 issue。
+- 只把搜索、列表和详情改为直连是可行的，但播放仍需网关，还要维护签名，目前不做。
+
+可供参考的端侧实现（只看过源码结构，未运行）：
+
+| 项目 | 语言 / 许可证 | 内容 |
+|---|---|---|
+| [N3urda/hongguoTV](https://github.com/N3urda/hongguoTV) | Kotlin，GPL-3.0 | `kotlin-tv/core` 含签名与设备注册，另有 `SIGNING_V5.md` |
+| [skydeadpeng/hongguo-android-cast](https://github.com/skydeadpeng/hongguo-android-cast) | Java，GPL-3.0 | v5 播放签名、`spade` 与 CENC 解密 |
+| [kadaliao/kaixinguo-android](https://github.com/kadaliao/kaixinguo-android) | Kotlin，MIT | `Cenc.kt`：按字节区间解密，供 ExoPlayer 使用 |
 
 ## 二、网关接口（实测）
 
