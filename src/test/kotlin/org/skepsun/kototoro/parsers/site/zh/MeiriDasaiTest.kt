@@ -7,6 +7,8 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.IOException
+import org.jsoup.HttpStatusException
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -20,6 +22,7 @@ import org.junit.jupiter.api.Test
 import org.skepsun.kototoro.parsers.OfflineContentLoaderContext
 import org.skepsun.kototoro.parsers.SourceConfigMock
 import org.skepsun.kototoro.parsers.config.ConfigKey
+import org.skepsun.kototoro.parsers.exception.CloudFlareProtectedException
 import org.skepsun.kototoro.parsers.exception.NotFoundException
 import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.Content
@@ -41,6 +44,8 @@ import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 internal class MeiriDasaiTest {
+
+    private class InteractiveActionRequiredException : IOException("Interactive required")
 
     private val base = "https://www.mrds66.com"
     private val searchKeyword = "测试 关键词"
@@ -567,6 +572,57 @@ internal class MeiriDasaiTest {
     }
 
     @Test
+    fun `browser challenge on uncached pages is handed to host browser`() {
+        val item = articleWithChapters()
+        val detailUrl = "$base/archives/101/"
+        val pageUrl = "$base/page/2/"
+        val tagsUrl = "$base/tags.html"
+        val urls = listOf(detailUrl, pageUrl, tagsUrl)
+        val (parser, context) = parser(
+            extraFixtures = urls.associateWith { "meiridasai/browser_challenge.html" },
+            responseCodes = urls.associateWith { 403 },
+        )
+        val hostError = InteractiveActionRequiredException()
+        context.browserActionError = { hostError }
+
+        val calls = listOf<Pair<String, suspend () -> Any>>(
+            detailUrl to { parser.getDetails(item) },
+            detailUrl to { parser.getPages(item.chapters.orEmpty().first()) },
+            pageUrl to { parser.getListPage(2, SortOrder.NEWEST, ContentListFilter.EMPTY) },
+            tagsUrl to { parser.getFilterOptions() },
+        )
+        for ((_, call) in calls) {
+            val error = assertThrows(InteractiveActionRequiredException::class.java) {
+                runBlocking { call() }
+            }
+            assertSame(hostError, error)
+        }
+        assertEquals(calls.map { it.first }, context.browserActions)
+
+        context.browserActionError = { IllegalStateException("host") }
+        val wrapped = assertThrows(CloudFlareProtectedException::class.java) {
+            runBlocking { parser.getDetails(item) }
+        }
+        assertEquals(detailUrl, wrapped.url)
+
+        context.browserActionError = null
+        assertThrows(ParseException::class.java) {
+            runBlocking { parser.getDetails(item) }
+        }
+    }
+
+    @Test
+    fun `ordinary forbidden page stays an http error without browser action`() {
+        val item = articleWithChapters()
+        val (parser, context) = parser(responseCodes = mapOf("$base/archives/101/" to 403))
+        val error = assertThrows(HttpStatusException::class.java) {
+            runBlocking { parser.getDetails(item) }
+        }
+        assertEquals(403, error.statusCode)
+        assertTrue(context.browserActions.isEmpty())
+    }
+
+    @Test
     fun `detail without players returns empty chapters`() = runBlocking {
         val (parser, _) = parser()
         val seed = parser.getListPage(1, SortOrder.NEWEST, ContentListFilter.EMPTY).first()
@@ -777,6 +833,11 @@ internal class MeiriDasaiTest {
         )
         assertEquals("application/vnd.apple.mpegurl", streamType)
         assertArrayEquals(streamBody, streamBytes)
+    }
+
+    private fun articleWithChapters(): Content = runBlocking {
+        val (parser, _) = parser()
+        parser.getDetails(parser.getListPage(1, SortOrder.NEWEST, ContentListFilter.EMPTY).first())
     }
 
     private fun requestThroughInterceptor(

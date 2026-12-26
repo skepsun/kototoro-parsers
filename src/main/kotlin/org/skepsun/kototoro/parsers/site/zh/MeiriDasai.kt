@@ -6,15 +6,18 @@ import okhttp3.Headers
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
+import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONException
 import org.json.JSONObject
+import org.jsoup.HttpStatusException
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.skepsun.kototoro.parsers.ContentLoaderContext
 import org.skepsun.kototoro.parsers.ContentSourceParser
 import org.skepsun.kototoro.parsers.config.ConfigKey
 import org.skepsun.kototoro.parsers.core.PagedContentParser
+import org.skepsun.kototoro.parsers.exception.CloudFlareProtectedException
 import org.skepsun.kototoro.parsers.exception.NotFoundException
 import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.Content
@@ -25,15 +28,18 @@ import org.skepsun.kototoro.parsers.model.ContentListFilterOptions
 import org.skepsun.kototoro.parsers.model.ContentPage
 import org.skepsun.kototoro.parsers.model.ContentParserSource
 import org.skepsun.kototoro.parsers.model.ContentRating
+import org.skepsun.kototoro.parsers.model.ContentSource
 import org.skepsun.kototoro.parsers.model.ContentTag
 import org.skepsun.kototoro.parsers.model.ContentTagGroup
 import org.skepsun.kototoro.parsers.model.ContentType
 import org.skepsun.kototoro.parsers.model.RATING_UNKNOWN
 import org.skepsun.kototoro.parsers.model.SortOrder
 import org.skepsun.kototoro.parsers.network.UserAgents
+import org.skepsun.kototoro.parsers.util.await
 import org.skepsun.kototoro.parsers.util.generateUid
 import org.skepsun.kototoro.parsers.util.parseHtml
 import org.skepsun.kototoro.parsers.util.toAbsoluteUrl
+import java.net.HttpURLConnection
 import java.net.URLEncoder
 import java.time.DateTimeException
 import java.time.LocalDate
@@ -64,6 +70,11 @@ import java.util.Locale
  *   [getPages] 每次重新抓详情页解析最新播放地址；流请求必须带 UA 与详情页 Referer。
  * - 封面图片 CDN 返回 AES-128-CBC 密文，使用与 [HuangguoImageDecoder] 完全相同的固定
  *   key/iv，直接复用该解码器在 [intercept] 中对响应链透明解密。
+ *
+ * 访问校验:
+ * - 未命中 CDN 缓存的页面（详情、翻页、标签等）会先返回 403 + JS 校验页，脚本写入有效期 1 天的
+ *   `mdv` Cookie 后刷新放行；首页常命中缓存，所以会出现“列表正常、详情 403”。
+ *   [fetchDocument] 识别该页面并交给宿主浏览器完成校验。
  *
  * 站点没有排序参数（传 sort/order 会被静默忽略）、不支持多标签组合、没有面向读者的
  * 账号登录能力，因此排序只声明默认最新序，登录不实现。
@@ -151,7 +162,7 @@ internal class MeiriDasai(context: ContentLoaderContext) :
         val categories = linkedMapOf<String, ContentTag>()
         val tags = linkedMapOf<String, ContentTag>()
 
-        val doc = webClient.httpGet("https://$currentDomain/tags.html", getRequestHeaders()).parseHtml()
+        val doc = fetchDocument("https://$currentDomain/tags.html")
         for (tag in parseCategories(doc)) {
             if (categories.size >= MAX_CATEGORY_COUNT) {
                 break
@@ -224,7 +235,7 @@ internal class MeiriDasai(context: ContentLoaderContext) :
         val safePage = page.coerceAtLeast(1)
         val url = buildListUrl(safePage, order, filter)
         val doc = try {
-            webClient.httpGet(url, getRequestHeaders()).parseHtml()
+            fetchDocument(url)
         } catch (e: NotFoundException) {
             // 站点超出页码范围时直接 404，列表翻到底应得到空页而不是报错；首页 404 仍向上抛
             if (safePage > 1) {
@@ -249,7 +260,7 @@ internal class MeiriDasai(context: ContentLoaderContext) :
         val detailPath = normalizeArchivePath(rawTarget)
             ?: throw ParseException("每日大赛: 无法解析文章详情地址", rawTarget)
         val detailUrl = detailPath.toAbsoluteUrl(domain)
-        val doc = webClient.httpGet(detailUrl, getRequestHeaders()).parseHtml()
+        val doc = fetchDocument(detailUrl)
         if (isNotFoundDocument(doc)) {
             throw NotFoundException("每日大赛: 内容不存在", detailUrl)
         }
@@ -284,7 +295,7 @@ internal class MeiriDasai(context: ContentLoaderContext) :
         val detailPath = normalizeArchivePath(rawUrl.substringBefore('#'))
             ?: throw ParseException("每日大赛: 无法定位章节所属文章", rawUrl)
         val detailUrl = detailPath.toAbsoluteUrl(domain)
-        val doc = webClient.httpGet(detailUrl, getRequestHeaders()).parseHtml()
+        val doc = fetchDocument(detailUrl)
         if (isNotFoundDocument(doc)) {
             throw NotFoundException("每日大赛: 内容不存在", detailUrl)
         }
@@ -312,6 +323,45 @@ internal class MeiriDasai(context: ContentLoaderContext) :
                 source = source,
             ),
         )
+    }
+
+    private suspend fun fetchDocument(url: String): Document {
+        val request = Request.Builder()
+            .url(url)
+            .headers(getRequestHeaders())
+            .tag(ContentSource::class.java, source)
+            .build()
+        val response = context.httpClient.newCall(request).await()
+        val code = response.code
+        val doc = response.parseHtml()
+        when {
+            code == HttpURLConnection.HTTP_NOT_FOUND -> throw NotFoundException("每日大赛: 页面不存在", url)
+            code == HttpURLConnection.HTTP_FORBIDDEN && isBrowserChallenge(doc) -> requestBrowserVerification(url)
+            code >= HttpURLConnection.HTTP_BAD_REQUEST ->
+                throw HttpStatusException("每日大赛: 页面请求失败", code, url)
+        }
+        return doc
+    }
+
+    /** 校验页只有一段内联脚本：计算后写入 `mdv` Cookie 并刷新页面。 */
+    private fun isBrowserChallenge(doc: Document): Boolean =
+        doc.select("script").any { CHALLENGE_COOKIE_REGEX.containsMatchIn(it.data()) }
+
+    /**
+     * Android 保留宿主的 InteractiveActionRequiredException 以弹出内置浏览器；其它宿主异常包装成
+     * [CloudFlareProtectedException]，供 iOS / 桌面折叠为 CHALLENGE_REQUIRED。
+     */
+    private fun requestBrowserVerification(url: String): Nothing {
+        try {
+            context.requestBrowserAction(this, url)
+        } catch (e: UnsupportedOperationException) {
+            throw ParseException("每日大赛: 站点要求浏览器校验，请在应用内打开本源完成校验后重试", url, e)
+        } catch (e: Exception) {
+            if (e.javaClass.name.contains("InteractiveActionRequired", ignoreCase = true)) {
+                throw e
+            }
+            throw CloudFlareProtectedException(url, e)
+        }
     }
 
     private fun parseListItems(doc: Document): List<Content> {
@@ -778,6 +828,7 @@ internal class MeiriDasai(context: ContentLoaderContext) :
         const val MAX_TAG_COUNT = 100
         const val FILTER_OPTIONS_TTL_MS = 10 * 60 * 1000L
 
+        val CHALLENGE_COOKIE_REGEX = Regex("""document\.cookie\s*=\s*["']mdv=""")
         val WHITESPACE_REGEX = Regex("""\s+""")
         val ARCHIVE_PATH_REGEX = Regex("""^/archives/(\d+)/?$""")
         val CARD_BANNER_REGEX = Regex("""loadBannerDirect\s*\(\s*['"]([^'"]+)['"]""")
