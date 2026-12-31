@@ -9,6 +9,7 @@ import org.skepsun.kototoro.parsers.ContentLoaderContext
 import org.skepsun.kototoro.parsers.ContentSourceParser
 import org.skepsun.kototoro.parsers.config.ConfigKey
 import org.skepsun.kototoro.parsers.core.PagedContentParser
+import org.skepsun.kototoro.parsers.exception.ParseException
 import org.skepsun.kototoro.parsers.model.ContentRating
 import org.skepsun.kototoro.parsers.model.ContentType
 import org.skepsun.kototoro.parsers.model.Content
@@ -92,12 +93,28 @@ internal class Niuniuzy(
         if (!filter.query.isNullOrBlank()) {
             val url = buildListUrl(page, filter)
             val doc = webClient.httpGet(url, getRequestHeaders()).parseHtml()
-            val list = enrichListWithApi(parseListFromHtml(doc))
-            if (list.isEmpty()) {
-                // 提示用户先在浏览器完成验证码
-                throw IllegalStateException("搜索需要先在浏览器完成验证码：设置-在浏览器中打开，随便搜索后填写验证码，再回到应用重试。")
+            // The catalogue API explicitly rejects keyword search. The HTML site returns a
+            // successful HTTP status even for its interactive verification page.
+            if (doc.title() == "系统安全验证") {
+                try {
+                    context.requestBrowserAction(this, url)
+                } catch (e: UnsupportedOperationException) {
+                    throw ParseException("牛牛资源：请在浏览器中完成搜索验证后重试", url, e)
+                }
             }
-            return list
+            val emptyNotices = doc.select(":matchesOwn(^(暂无相关数据|暂无搜索结果|没有找到相关内容)[！!。]?$)")
+            if (emptyNotices.any { it.closest("a") == null }) {
+                return emptyList()
+            }
+            val results = parseListFromHtml(doc)
+            if (results.isEmpty()) {
+                // A normal empty catalogue table still contains the column headings.
+                if (doc.selectFirst(":matchesOwn(^影片名称$)") != null &&
+                    doc.selectFirst(":matchesOwn(^影片类型$)") != null
+                ) return emptyList()
+                throw ParseException("牛牛资源：无法识别搜索结果页面", url)
+            }
+            return enrichListWithApi(results)
         }
 
         // 优先使用 API 列表，保证封面与标题准确；若 API 返回空并且有筛选，则回退 HTML 抓取
@@ -285,9 +302,6 @@ internal class Niuniuzy(
     private fun buildApiListUrl(page: Int, filter: ContentListFilter): String {
         val sb = StringBuilder("https://").append(domain).append("/api.php/provide/vod/?ac=list&pg=").append(page)
         filter.tags.firstOrNull()?.key?.substringAfter("cate:")?.toIntOrNull()?.let { sb.append("&t=").append(it) }
-        if (!filter.query.isNullOrBlank()) {
-            sb.append("&wd=").append(URLEncoder.encode(filter.query, "UTF-8"))
-        }
         return sb.toString()
     }
 
